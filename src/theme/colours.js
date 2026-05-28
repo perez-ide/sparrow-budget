@@ -63,7 +63,5 @@ export const darkTheme = {
 }
 
 export function useTheme() {
-  const scheme = useColorScheme()
-  if (Platform.OS === 'web') return darkTheme
-  return scheme === 'dark' ? darkTheme : lightTheme
+  return darkTheme
 }

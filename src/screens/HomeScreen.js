@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react'
 import {
   View, Text, TouchableOpacity, StyleSheet,
-  SafeAreaView, StatusBar, FlatList,
+  SafeAreaView, FlatList,
 } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Feather from '@expo/vector-icons/Feather'
@@ -181,8 +181,7 @@ export default function HomeScreen({ navigation }) {
   ), [search, theme])
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: theme.sectionBackground }]}>
-      <StatusBar barStyle={theme.primaryText === '#F0F0F0' ? 'light-content' : 'dark-content'} />
+      <SafeAreaView style={[styles.container, { backgroundColor: theme.sectionBackground }]}>
       <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
         <Text style={[styles.title, { color: theme.primaryText }]}>Sparrow</Text>
         <View style={styles.headerActions}>

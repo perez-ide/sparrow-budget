@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { AppState, View, Text, ActivityIndicator, StyleSheet, Platform } from 'react-native'
+import { AppState, View, Text, ActivityIndicator, StyleSheet, Platform, StatusBar } from 'react-native'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { NavigationContainer } from '@react-navigation/native'
 import { createNativeStackNavigator } from '@react-navigation/native-stack'
@@ -48,6 +48,7 @@ export default function App() {
   if (!ready) {
     return (
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: darkTheme.sectionBackground }}>
+        <StatusBar barStyle="light-content" backgroundColor={darkTheme.sectionBackground} />
         <Feather name="feather" size={40} color={darkTheme.accent} />
         <Text style={{ fontSize: 20, fontWeight: '700', color: darkTheme.primaryText, marginTop: 12, letterSpacing: -0.3 }}>Sparrow</Text>
         <ActivityIndicator style={{ marginTop: 24 }} color={darkTheme.accent} />
@@ -57,6 +58,7 @@ export default function App() {
 
   return (
     <View style={styles.root}>
+      <StatusBar barStyle="light-content" backgroundColor={darkTheme.sectionBackground} />
       <GestureRoot style={{ flex: 1 }}>
         <ErrorBoundary>
           <SafeAreaProvider>
