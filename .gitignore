@@ -39,3 +39,8 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+.vercel
+
+# backup files
+* 2.js
+* 2.json

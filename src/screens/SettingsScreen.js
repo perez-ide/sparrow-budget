@@ -1,0 +1,204 @@
+import React, { useState } from 'react'
+import {
+  View, Text, TouchableOpacity, StyleSheet, SafeAreaView,
+  ScrollView, Switch,
+} from 'react-native'
+import Feather from '@expo/vector-icons/Feather'
+import * as Haptics from '../utils/haptics'
+import { confirm } from '../utils/confirm'
+import AsyncStorage from '@react-native-async-storage/async-storage'
+import { useTheme } from '../theme/colours'
+import ExportSheet from '../components/ExportSheet'
+import { useBudgetState, useBudgetDispatch } from '../context/AppContext'
+import {
+  FEATURE_LABELS,
+  FEATURE_DESCRIPTIONS,
+  DEFAULT_GLOBAL_DEFAULTS,
+} from '../utils/featureUtils'
+
+const OPTIONAL_FEATURES = ['quantityField', 'subLists', 'splitCalculator', 'budgetHistory', 'budgetRollover']
+
+export default function SettingsScreen({ navigation }) {
+  const theme = useTheme()
+  const state = useBudgetState()
+  const dispatch = useBudgetDispatch()
+  const globalDefaults = state.settings ? state.settings.globalDefaults : DEFAULT_GLOBAL_DEFAULTS
+  const [exportVisible, setExportVisible] = useState(false)
+
+  const toggleFeature = (feature) => {
+    dispatch({
+      type: 'UPDATE_SETTINGS',
+      payload: { [feature]: !globalDefaults[feature] },
+    })
+  }
+
+  const handleClearData = () => {
+    confirm('Clear All Data', 'This will permanently delete all lists and settings. This cannot be undone.', () => {
+      Haptics.notificationWarning()
+      dispatch({ type: 'HYDRATE', payload: { schemaVersion: 3, settings: { globalDefaults: { ...DEFAULT_GLOBAL_DEFAULTS } }, lists: [] } })
+      navigation.goBack()
+    })
+  }
+
+  const handleReplayOnboarding = () => {
+    confirm('Replay Onboarding', 'This will restart the onboarding flow. Your lists and data will not be affected.', async () => {
+      await AsyncStorage.removeItem('@sparrow:onboarding_done')
+      await AsyncStorage.removeItem('@sparrow:user')
+      navigation.reset({ index: 0, routes: [{ name: 'Onboarding' }] })
+    })
+  }
+
+  const renderSectionHeader = (label) => (
+    <Text style={[styles.sectionHeader, { color: theme.secondaryText }]}>
+      {label}
+    </Text>
+  )
+
+  const renderToggleRow = (feature) => (
+    <View key={feature} style={[styles.row, { backgroundColor: theme.rowBackground, borderBottomColor: theme.separator }]}>
+      <View style={styles.rowInfo}>
+        <Text style={[styles.rowLabel, { color: theme.primaryText }]}>
+          {FEATURE_LABELS[feature]}
+        </Text>
+        <Text style={[styles.rowSub, { color: theme.secondaryText }]}>
+          {FEATURE_DESCRIPTIONS[feature]}
+        </Text>
+      </View>
+      <Switch
+        value={globalDefaults[feature]}
+        onValueChange={() => toggleFeature(feature)}
+        trackColor={{ false: theme.separator, true: theme.accent + '60' }}
+        thumbColor={globalDefaults[feature] ? theme.accent : theme.tertiaryText}
+      />
+    </View>
+  )
+
+  return (
+    <SafeAreaView style={[styles.container, { backgroundColor: theme.sectionBackground }]}>
+      <View style={styles.nav}>
+        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+          <Feather name="chevron-left" size={22} color={theme.accent} />
+          <Text style={[styles.backText, { color: theme.accent }]}>Back</Text>
+        </TouchableOpacity>
+        <Text style={[styles.screenTitle, { color: theme.primaryText }]}>Settings</Text>
+        <View style={styles.navSpacer} />
+      </View>
+
+      <ScrollView showsVerticalScrollIndicator={false}>
+        {renderSectionHeader('DEFAULT LIST FEATURES')}
+
+        <View style={[styles.group, { backgroundColor: theme.rowBackground }]}>
+          {OPTIONAL_FEATURES.map(renderToggleRow)}
+        </View>
+
+        <View style={styles.spacer} />
+
+        {renderSectionHeader('DATA')}
+
+        <View style={[styles.group, { backgroundColor: theme.rowBackground }]}>
+          <TouchableOpacity style={[styles.row, { borderBottomColor: theme.separator }]} onPress={() => navigation.navigate('Archive')}>
+            <Text style={[styles.rowLabel, { color: theme.primaryText }]}>View History</Text>
+            <Feather name="chevron-right" size={18} color={theme.secondaryText} />
+          </TouchableOpacity>
+          <TouchableOpacity style={[styles.row, { borderBottomColor: theme.separator }]} onPress={() => setExportVisible(true)}>
+            <Text style={[styles.rowLabel, { color: theme.primaryText }]}>Export CSV</Text>
+            <Feather name="chevron-right" size={18} color={theme.secondaryText} />
+          </TouchableOpacity>
+        </View>
+
+        <View style={{ height: 24 }} />
+
+        <View style={[styles.group, { backgroundColor: theme.rowBackground }]}>
+          <TouchableOpacity style={[styles.row, { borderBottomColor: theme.separator }]} onPress={handleReplayOnboarding}>
+            <Text style={[styles.rowLabel, { color: theme.primaryText }]}>Replay Onboarding</Text>
+            <Feather name="chevron-right" size={18} color={theme.secondaryText} />
+          </TouchableOpacity>
+        </View>
+
+        <View style={{ height: 24 }} />
+
+        <View style={[styles.group, { backgroundColor: theme.rowBackground }]}>
+          <TouchableOpacity
+            style={[styles.row, { borderBottomColor: theme.separator }]}
+            onPress={handleClearData}
+          >
+            <Text style={[styles.destructiveLabel, { color: theme.destructive }]}>
+              Clear all data
+            </Text>
+          </TouchableOpacity>
+        </View>
+
+        <View style={{ height: 80 }} />
+      </ScrollView>
+      <ExportSheet visible={exportVisible} onClose={() => setExportVisible(false)} />
+    </SafeAreaView>
+  )
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  nav: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    height: 44,
+    paddingHorizontal: 16,
+  },
+  backBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  backText: {
+    fontSize: 17,
+    marginLeft: 2,
+  },
+  screenTitle: {
+    fontSize: 17,
+    fontWeight: '600',
+  },
+  navSpacer: {
+    width: 60,
+  },
+  sectionHeader: {
+    fontSize: 13,
+    fontWeight: '400',
+    letterSpacing: 0.08,
+    paddingHorizontal: 16,
+    paddingTop: 24,
+    paddingBottom: 8,
+  },
+  group: {
+    borderRadius: 10,
+    marginHorizontal: 16,
+    overflow: 'hidden',
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    height: 52,
+    paddingHorizontal: 16,
+    borderBottomWidth: 0.5,
+  },
+  rowInfo: {
+    flex: 1,
+    marginRight: 12,
+  },
+  rowLabel: {
+    fontSize: 17,
+    fontWeight: '400',
+  },
+  rowSub: {
+    fontSize: 13,
+    marginTop: 1,
+  },
+  destructiveLabel: {
+    fontSize: 17,
+    fontWeight: '500',
+  },
+  spacer: {
+    height: 24,
+  },
+})

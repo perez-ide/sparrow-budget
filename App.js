@@ -1,20 +1,101 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useState } from 'react'
+import { AppState, View, Text, ActivityIndicator, StyleSheet, Platform } from 'react-native'
+import { SafeAreaProvider } from 'react-native-safe-area-context'
+import { NavigationContainer } from '@react-navigation/native'
+import { createNativeStackNavigator } from '@react-navigation/native-stack'
+import AsyncStorage from '@react-native-async-storage/async-storage'
+import Feather from '@expo/vector-icons/Feather'
+import { BudgetProvider, useBudgetDispatch } from './src/context/AppContext'
+import GestureRoot from './src/components/GestureRoot'
+import ErrorBoundary from './src/components/ErrorBoundary'
+import HomeScreen from './src/screens/HomeScreen'
+import ListDetailScreen from './src/screens/ListDetailScreen'
+import CalendarScreen from './src/screens/CalendarScreen'
+import SettingsScreen from './src/screens/SettingsScreen'
+import ArchiveScreen from './src/screens/ArchiveScreen'
+import OnboardingScreen from './src/screens/OnboardingScreen'
+import LoginScreen from './src/screens/LoginScreen'
+import { darkTheme } from './src/theme/colours'
+
+const Stack = createNativeStackNavigator()
+
+function AppStateListener({ children }) {
+  const dispatch = useBudgetDispatch()
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (nextState) => {
+      if (nextState === 'active') dispatch({ type: 'CHECK_EXPIRED_PERIODS' })
+    })
+    return () => subscription.remove()
+  }, [dispatch])
+  return children
+}
 
 export default function App() {
+  const [ready, setReady] = useState(false)
+  const [initialRoute, setInitialRoute] = useState('Onboarding')
+
+  useEffect(() => {
+    ;(async () => {
+      const onboarded = await AsyncStorage.getItem('@sparrow:onboarding_done')
+      if (onboarded) {
+        const user = await AsyncStorage.getItem('@sparrow:user')
+        setInitialRoute(user ? 'Home' : 'Login')
+      }
+      setReady(true)
+    })()
+  }, [])
+
+  if (!ready) {
+    return (
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: darkTheme.sectionBackground }}>
+        <Feather name="feather" size={40} color={darkTheme.accent} />
+        <Text style={{ fontSize: 20, fontWeight: '700', color: darkTheme.primaryText, marginTop: 12, letterSpacing: -0.3 }}>Sparrow</Text>
+        <ActivityIndicator style={{ marginTop: 24 }} color={darkTheme.accent} />
+      </View>
+    )
+  }
+
   return (
-    <View style={styles.container}>
-      <Text>Open up App.js to start working on your app!</Text>
-      <StatusBar style="auto" />
+    <View style={styles.root}>
+      <GestureRoot style={{ flex: 1 }}>
+        <ErrorBoundary>
+          <SafeAreaProvider>
+          <BudgetProvider>
+            <AppStateListener>
+              <View style={styles.centered}>
+                <NavigationContainer>
+                  <Stack.Navigator
+                    screenOptions={{ headerShown: false, animation: 'slide_from_right' }}
+                    initialRouteName={initialRoute}
+                  >
+                    <Stack.Screen name="Onboarding" component={OnboardingScreen} />
+                    <Stack.Screen name="Login" component={LoginScreen} />
+                    <Stack.Screen name="Home" component={HomeScreen} />
+                    <Stack.Screen name="Detail" component={ListDetailScreen} />
+                    <Stack.Screen name="Calendar" component={CalendarScreen} />
+                    <Stack.Screen name="Settings" component={SettingsScreen} />
+                    <Stack.Screen name="Archive" component={ArchiveScreen} />
+                  </Stack.Navigator>
+                </NavigationContainer>
+              </View>
+            </AppStateListener>
+          </BudgetProvider>
+          </SafeAreaProvider>
+        </ErrorBoundary>
+      </GestureRoot>
     </View>
-  );
+  )
 }
 
 const styles = StyleSheet.create({
-  container: {
+  root: {
     flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: darkTheme.sectionBackground,
   },
-});
+  centered: {
+    flex: 1,
+    maxWidth: Platform.OS === 'web' ? 480 : undefined,
+    width: '100%',
+    alignSelf: 'center',
+  },
+})

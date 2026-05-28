@@ -1,29 +1,54 @@
 {
   "expo": {
-    "name": "BudgetApp",
-    "slug": "BudgetApp",
+    "name": "Sparrow",
+    "slug": "sparrow",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
+      "backgroundColor": "#F5F5F7"
     },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.sparrow.app",
+      "associatedDomains": ["applinks:sparrow.app"]
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#ffffff"
+        "backgroundColor": "#F5F5F7"
       },
-      "edgeToEdgeEnabled": true
+      "edgeToEdgeEnabled": true,
+      "package": "com.sparrow.app"
     },
     "web": {
-      "favicon": "./assets/favicon.png"
-    }
+      "bundler": "metro",
+      "favicon": "./assets/favicon.png",
+      "name": "Sparrow",
+      "shortName": "Sparrow",
+      "description": "A Budgeting App",
+      "themeColor": "#111111",
+      "backgroundColor": "#111111",
+      "lang": "en",
+      "scope": "/",
+      "startUrl": "/",
+      "display": "standalone",
+      "orientation": "portrait"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "d5ea52b9-ae00-4dd3-8fa5-d82295c9be62"
+      }
+    },
+    "plugins": [
+      "@react-native-community/datetimepicker",
+      "expo-web-browser",
+      "expo-apple-authentication",
+      "@config-plugins/detox"
+    ]
   }
 }
