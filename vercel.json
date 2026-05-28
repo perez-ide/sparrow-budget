@@ -1,5 +1,5 @@
 {
-  "buildCommand": "npx expo export --platform web --output-dir dist",
+  "buildCommand": "npx expo export --platform web --output-dir dist && node scripts/postbuild.js",
   "outputDirectory": "dist",
   "devCommand": "npx expo start --web",
   "framework": null,
