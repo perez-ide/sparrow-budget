@@ -1,7 +1,7 @@
 import React, { useRef, useState, useEffect } from 'react'
 import {
   View, Text, TouchableOpacity, StyleSheet, SafeAreaView,
-  useWindowDimensions, Animated, FlatList,
+  useWindowDimensions, Animated, ScrollView,
 } from 'react-native'
 import Feather from '@expo/vector-icons/Feather'
 import AsyncStorage from '@react-native-async-storage/async-storage'
@@ -38,8 +38,7 @@ export default function OnboardingScreen({ navigation }) {
   const theme = useTheme()
   const [page, setPage] = useState(0)
   const { width } = useWindowDimensions()
-  const flatListRef = useRef(null)
-
+  const scrollRef = useRef(null)
   const pulseAnim = useRef(new Animated.Value(1)).current
 
   useEffect(() => {
@@ -53,37 +52,25 @@ export default function OnboardingScreen({ navigation }) {
     return () => loop.stop()
   }, [pulseAnim])
 
-  const onViewableItemsChanged = useRef(({ viewableItems }) => {
-    if (viewableItems.length > 0) {
-      setPage(viewableItems[0].index)
-    }
-  }).current
+  const onScroll = (e) => {
+    const index = Math.round(e.nativeEvent.contentOffset.x / width)
+    setPage(index)
+  }
 
-  const viewabilityConfig = useRef({ viewAreaCoveragePercentThreshold: 50 }).current
+  const scrollTo = (index) => {
+    scrollRef.current?.scrollTo({ x: index * width, animated: true })
+    setPage(index)
+  }
 
   const next = () => {
     if (page === PAGES.length - 1) { done(); return }
-    const nextPage = page + 1
-    setPage(nextPage)
-    flatListRef.current?.scrollToOffset({ offset: nextPage * width, animated: true })
+    scrollTo(page + 1)
   }
 
   const done = async () => {
     await AsyncStorage.setItem('@sparrow:onboarding_done', 'true')
     navigation.replace('Home')
   }
-
-  const renderItem = ({ item }) => (
-    <View style={[styles.page, { width }]}>
-      <Animated.View style={[styles.iconCircle, { backgroundColor: item.colour + '18' }]}>
-        <Animated.View style={{ transform: [{ scale: pulseAnim }] }}>
-          <Feather name={item.icon} size={56} color={item.colour} />
-        </Animated.View>
-      </Animated.View>
-      <Text style={[styles.pageTitle, { color: theme.primaryText }]}>{item.title}</Text>
-      <Text style={[styles.pageSubtitle, { color: theme.secondaryText }]}>{item.subtitle}</Text>
-    </View>
-  )
 
   const isLast = page === PAGES.length - 1
   const current = PAGES[page]
@@ -102,26 +89,31 @@ export default function OnboardingScreen({ navigation }) {
         </View>
       </View>
 
-      <FlatList
-        ref={flatListRef}
-        data={PAGES}
-        renderItem={renderItem}
-        keyExtractor={(_, i) => String(i)}
+      <ScrollView
+        ref={scrollRef}
         horizontal
         pagingEnabled
         showsHorizontalScrollIndicator={false}
-        onViewableItemsChanged={onViewableItemsChanged}
-        viewabilityConfig={viewabilityConfig}
-        getItemLayout={(_, index) => ({ length: width, offset: width * index, index })}
-      />
+        onMomentumScrollEnd={onScroll}
+        bounces={false}
+      >
+        {PAGES.map((item, i) => (
+          <View key={i} style={[styles.page, { width }]}>
+            <Animated.View style={[styles.iconCircle, { backgroundColor: item.colour + '18' }]}>
+              <Animated.View style={{ transform: [{ scale: pulseAnim }] }}>
+                <Feather name={item.icon} size={56} color={item.colour} />
+              </Animated.View>
+            </Animated.View>
+            <Text style={[styles.pageTitle, { color: theme.primaryText }]}>{item.title}</Text>
+            <Text style={[styles.pageSubtitle, { color: theme.secondaryText }]}>{item.subtitle}</Text>
+          </View>
+        ))}
+      </ScrollView>
 
       <View style={styles.bottomSection}>
         <View style={styles.dots}>
           {PAGES.map((_, i) => (
-            <TouchableOpacity
-              key={i}
-              onPress={() => { setPage(i); flatListRef.current?.scrollToOffset({ offset: i * width, animated: true }) }}
-            >
+            <TouchableOpacity key={i} onPress={() => scrollTo(i)}>
               <View
                 style={[
                   styles.dot,
