@@ -110,7 +110,7 @@ export default function OnboardingScreen({ navigation }) {
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.sectionBackground }]}>
       <View style={styles.topSection}>
-        <TouchableOpacity onPress={done} style={styles.skipBtn}>
+        <TouchableOpacity onPress={done} style={styles.skipBtn} accessibilityLabel="Skip onboarding" accessibilityRole="button">
           <Text style={[styles.skipText, { color: theme.secondaryText }]}>Skip</Text>
         </TouchableOpacity>
         <View style={styles.logoArea}>
@@ -140,7 +140,7 @@ export default function OnboardingScreen({ navigation }) {
       <View style={styles.bottomSection}>
         <View style={styles.dots}>
           {PAGES.map((_, i) => (
-            <TouchableOpacity key={i} onPress={() => snapToPage(i)}>
+            <TouchableOpacity key={i} onPress={() => snapToPage(i)} accessibilityLabel={`Go to page ${i + 1}: ${PAGES[i].title}`} accessibilityRole="button" accessibilityState={{ selected: i === page }}>
               <View
                 style={[
                   styles.dot,
@@ -151,7 +151,7 @@ export default function OnboardingScreen({ navigation }) {
             </TouchableOpacity>
           ))}
         </View>
-        <TouchableOpacity style={[styles.cta, { backgroundColor: current.colour }]} onPress={next}>
+        <TouchableOpacity style={[styles.cta, { backgroundColor: current.colour }]} onPress={next} accessibilityLabel={isLast ? 'Get Started' : 'Next page'} accessibilityRole="button">
           <Text style={styles.ctaText}>{isLast ? 'Get Started' : 'Next'}</Text>
           <Feather name="arrow-right" size={18} color="#fff" style={{ marginLeft: 6 }} />
         </TouchableOpacity>

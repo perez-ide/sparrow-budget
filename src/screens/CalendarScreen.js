@@ -33,7 +33,7 @@ export default function CalendarScreen({ navigation }) {
 
   const changeMonth = (direction) => {
     Animated.timing(translateX, {
-      toValue: direction > 0 ? -availWidth : availWidth,
+      toValue: direction > 0 ? -windowWidth : windowWidth,
       duration: 200,
       useNativeDriver: true,
     }).start(() => {

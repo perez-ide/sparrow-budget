@@ -1,11 +1,16 @@
 import React from 'react'
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native'
+import { darkTheme } from '../theme/colours'
 
 export default class ErrorBoundary extends React.Component {
   state = { error: null }
 
   static getDerivedStateFromError(error) {
     return { error }
+  }
+
+  componentDidCatch(error, errorInfo) {
+    console.error('Sparrow ErrorBoundary:', error, errorInfo)
   }
 
   render() {
@@ -25,9 +30,9 @@ export default class ErrorBoundary extends React.Component {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#F5F5F7', padding: 32 },
-  title: { fontSize: 20, fontWeight: '700', color: '#111', marginBottom: 12 },
-  message: { fontSize: 14, color: '#8A8A9A', textAlign: 'center', marginBottom: 24, lineHeight: 20 },
-  btn: { backgroundColor: '#3B6AE8', paddingHorizontal: 24, paddingVertical: 12, borderRadius: 10 },
+  container: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: darkTheme.sectionBackground, padding: 32 },
+  title: { fontSize: 20, fontWeight: '700', color: darkTheme.primaryText, marginBottom: 12 },
+  message: { fontSize: 14, color: darkTheme.secondaryText, textAlign: 'center', marginBottom: 24, lineHeight: 20 },
+  btn: { backgroundColor: darkTheme.accent, paddingHorizontal: 24, paddingVertical: 12, borderRadius: 10 },
   btnText: { color: '#fff', fontSize: 15, fontWeight: '600' },
 })

@@ -10,16 +10,16 @@ export default function FooterBar({ listId, accent }) {
   const theme = useTheme()
   const state = useBudgetState()
   const dispatch = useBudgetDispatch()
-  const list = state.lists.find(l => l.id === listId)
-  if (!list) return null
-
   const insets = useSafeAreaInsets()
-  const totalSpent = computeTotalSpent(listId, state.lists)
-  const remaining = computeRemaining(listId, state.lists)
   const [editing, setEditing] = useState(false)
   const [editVal, setEditVal] = useState('')
   const inputRef = useRef(null)
 
+  const list = state.lists.find(l => l.id === listId)
+  if (!list) return null
+
+  const totalSpent = computeTotalSpent(listId, state.lists)
+  const remaining = computeRemaining(listId, state.lists)
   const overageCount = list.subListIds.filter(sid => computeOverage(sid, state.lists) > 0).length
 
   const rc = remaining === null ? 'neutral' : remaining >= 0 ? 'positive' : 'negative'
@@ -74,9 +74,11 @@ export default function FooterBar({ listId, accent }) {
               placeholder="0.00"
               placeholderTextColor={theme.placeholderText}
               returnKeyType="done"
+              accessibilityLabel="Budget ceiling"
+              accessibilityRole="none"
             />
           ) : (
-            <TouchableOpacity onPress={startEdit}>
+            <TouchableOpacity onPress={startEdit} accessibilityLabel="Edit budget ceiling" accessibilityRole="button">
               <Text style={[styles.value, { color: theme.primaryText }]}>
                 {list.budgetCeiling != null ? formatNaira(list.budgetCeiling) : '\u2014'}
               </Text>

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react'
 import {
-  View, Text, TextInput, TouchableOpacity, Modal, StyleSheet, ScrollView, Switch, Platform, Animated, PanResponder,
+  View, Text, TextInput, TouchableOpacity, Modal, StyleSheet, ScrollView, Switch, Platform, Animated,
 } from 'react-native'
 import Feather from '@expo/vector-icons/Feather'
 import { useTheme } from '../theme/colours'
@@ -13,6 +13,7 @@ import {
 } from '../utils/featureUtils'
 import { validatePriceInput } from '../utils/money'
 import { toDateString } from '../utils/calendarUtils'
+import useDragToDismiss from '../hooks/useDragToDismiss'
 
 const OPTIONAL_FEATURES = ['quantityField', 'subLists', 'splitCalculator', 'budgetHistory', 'budgetRollover']
 const PERIOD_TYPES = ['weekly', 'fortnightly', 'monthly', 'custom']
@@ -56,16 +57,7 @@ export default function ListSettingsSheet({ visible, onClose, listId }) {
   const onCloseRef = useRef(onClose)
   onCloseRef.current = onClose
 
-  const translateY = useRef(new Animated.Value(0)).current
-  const panResponder = useRef(PanResponder.create({
-    onStartShouldSetPanResponder: () => true,
-    onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dy) > 5,
-    onPanResponderMove: (_, g) => { if (g.dy > 0) translateY.setValue(g.dy) },
-    onPanResponderRelease: (_, g) => {
-      if (g.dy > 60) { onCloseRef.current() }
-      else { Animated.spring(translateY, { toValue: 0, useNativeDriver: true }).start() }
-    },
-  })).current
+  const { translateY, panResponder } = useDragToDismiss(onClose)
 
   useEffect(() => { if (visible) translateY.setValue(0) }, [visible])
 

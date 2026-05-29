@@ -1,5 +1,5 @@
 import React from 'react'
-import { View, TextInput, StyleSheet } from 'react-native'
+import { View, TextInput, TouchableOpacity, StyleSheet } from 'react-native'
 import Feather from '@expo/vector-icons/Feather'
 import { useTheme } from '../theme/colours'
 
@@ -18,7 +18,14 @@ export default function SearchBar({ value, onChangeText, placeholder }) {
         returnKeyType="search"
         autoCorrect={false}
         autoCapitalize="none"
+        accessibilityLabel="Search lists and items"
+        accessibilityRole="search"
       />
+      {value.length > 0 && (
+        <TouchableOpacity onPress={() => onChangeText('')} style={styles.clearBtn} accessibilityLabel="Clear search" accessibilityRole="button">
+          <Feather name="x" size={16} color={theme.secondaryText} />
+        </TouchableOpacity>
+      )}
     </View>
   )
 }
@@ -40,5 +47,9 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 15,
     paddingVertical: 0,
+  },
+  clearBtn: {
+    padding: 4,
+    marginLeft: 4,
   },
 })

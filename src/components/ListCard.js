@@ -28,6 +28,8 @@ export default function ListCard({ list, onPress, onLongPress }) {
       onLongPress={onLongPress}
       delayLongPress={300}
       activeOpacity={0.7}
+      accessibilityLabel={`${list.name}, ${formatNaira(totalSpent)} of ${list.budgetCeiling ? formatNaira(list.budgetCeiling) : 'no budget'}`}
+      accessibilityRole="button"
     >
       {isEnded && (
         <View style={styles.endedBadge}>
@@ -39,7 +41,7 @@ export default function ListCard({ list, onPress, onLongPress }) {
         <Text style={[styles.name, { color: theme.primaryText }]} numberOfLines={1}>
           {list.name}
         </Text>
-        <TouchableOpacity onPress={onLongPress} style={styles.menuBtn} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+        <TouchableOpacity onPress={onLongPress} style={styles.menuBtn} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} accessibilityLabel={`Options for ${list.name}`} accessibilityRole="button">
           <Feather name="more-horizontal" size={18} color={theme.cardSubText} />
         </TouchableOpacity>
         <View style={[styles.dot, { backgroundColor: list.colour }]} />

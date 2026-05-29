@@ -89,6 +89,8 @@ export default function HomeScreen({ navigation }) {
   const handleDeleteList = (list) => {
     confirm('Delete List', `Delete "${list.name}"? This cannot be undone.`, () => {
       Haptics.notificationWarning()
+      const listData = { ...list, items: list.items.map(i => ({ ...i })), subListIds: [...list.subListIds] }
+      dispatch({ type: 'PUSH_UNDO', payload: { type: 'delete-list', list: listData } })
       dispatch({ type: 'DELETE_LIST', payload: { id: list.id } })
     })
   }
@@ -185,10 +187,10 @@ export default function HomeScreen({ navigation }) {
       <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
         <Text style={[styles.title, { color: theme.primaryText }]}>Sparrow</Text>
         <View style={styles.headerActions}>
-          <TouchableOpacity style={styles.headerBtn} onPress={() => navigation.navigate('Calendar')}>
+          <TouchableOpacity style={styles.headerBtn} onPress={() => navigation.navigate('Calendar')} accessibilityLabel="Calendar" accessibilityRole="button">
             <Feather name="calendar" size={22} color={theme.primaryText} />
           </TouchableOpacity>
-          <TouchableOpacity style={styles.headerBtn} onPress={() => navigation.navigate('Settings')}>
+          <TouchableOpacity style={styles.headerBtn} onPress={() => navigation.navigate('Settings')} accessibilityLabel="Settings" accessibilityRole="button">
             <Feather name="settings" size={22} color={theme.primaryText} />
           </TouchableOpacity>
         </View>
@@ -205,9 +207,11 @@ export default function HomeScreen({ navigation }) {
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"
+        onRefresh={() => dispatch({ type: 'CHECK_EXPIRED_PERIODS' })}
+        refreshing={false}
       />
 
-      <TouchableOpacity style={[styles.fab, { backgroundColor: theme.accentDeep }]} onPress={openNewList} activeOpacity={0.8}>
+      <TouchableOpacity style={[styles.fab, { backgroundColor: theme.accentDeep }]} onPress={openNewList} activeOpacity={0.8} accessibilityLabel="Create new list" accessibilityRole="button">
         <Feather name="plus" size={24} color="#fff" />
       </TouchableOpacity>
 

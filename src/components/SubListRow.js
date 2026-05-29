@@ -29,6 +29,8 @@ export default function SubListRow({ subList, parentListId, onPress, onEdit, onD
         style={[styles.container, { backgroundColor: accent + '14', borderColor: accent + '40' }]}
         onPress={onPress}
         activeOpacity={0.7}
+        accessibilityLabel={`${subList.name}, ${formatNaira(totalSpent)} spent`}
+        accessibilityRole="button"
       >
         <View style={styles.main}>
           {drag && (
@@ -58,7 +60,7 @@ export default function SubListRow({ subList, parentListId, onPress, onEdit, onD
           </View>
 
           {onEdit && (
-            <TouchableOpacity style={styles.editBtn} onPress={() => onEdit(subList)}>
+            <TouchableOpacity style={styles.editBtn} onPress={() => onEdit(subList)} accessibilityLabel={`Edit ${subList.name}`} accessibilityRole="button">
               <Feather name="more-horizontal" size={18} color={theme.secondaryText} />
             </TouchableOpacity>
           )}
@@ -81,9 +83,4 @@ const styles = StyleSheet.create({
   overageBadge: { alignSelf: 'flex-start', borderRadius: 6, paddingHorizontal: 8, paddingVertical: 2, marginTop: 4 },
   overageText: { fontSize: 11, fontWeight: '600' },
   editBtn: { width: 32, height: 32, borderRadius: 8, justifyContent: 'center', alignItems: 'center', marginLeft: 4 },
-  swipeActions: { flexDirection: 'row', alignItems: 'center', marginLeft: 8 },
-  swipeBtn: {
-    width: 60, height: '85%', borderRadius: 10,
-    justifyContent: 'center', alignItems: 'center', marginLeft: 4,
-  },
 })

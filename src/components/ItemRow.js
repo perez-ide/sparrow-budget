@@ -82,7 +82,7 @@ export default function ItemRow({ item, listId, onEdit, onDelete }) {
     <View style={[styles.tile, { backgroundColor: theme.rowBackground, borderColor: theme.separator }, item.checked && styles.checkedTile]}>
         <View style={styles.main}>
 
-          <TouchableOpacity onPress={toggle} style={styles.checkboxArea}>
+          <TouchableOpacity onPress={toggle} style={styles.checkboxArea} accessibilityLabel={item.checked ? `Uncheck ${item.name}` : `Check ${item.name}`} accessibilityRole="checkbox" accessibilityState={{ checked: item.checked }}>
             <View style={[styles.checkbox, item.checked ? { backgroundColor: colour, borderColor: colour } : { borderColor: colour }]}>
               {item.checked && <Feather name="check" size={14} color="#fff" />}
             </View>
@@ -144,7 +144,7 @@ export default function ItemRow({ item, listId, onEdit, onDelete }) {
           )}
 
           {!item.checked && onEdit && (
-            <TouchableOpacity style={styles.editBtn} onPress={() => onEdit(item)}>
+            <TouchableOpacity style={styles.editBtn} onPress={() => onEdit(item)} accessibilityLabel={`Edit ${item.name}`} accessibilityRole="button">
               <Feather name="more-horizontal" size={18} color={theme.secondaryText} />
             </TouchableOpacity>
           )}
@@ -165,13 +165,6 @@ const styles = StyleSheet.create({
   main: {
     flexDirection: 'row',
     alignItems: 'center',
-  },
-  dragHandle: {
-    width: 20,
-    height: 44,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 4,
   },
   checkboxArea: { padding: 4 },
   checkbox: {

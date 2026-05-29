@@ -3,7 +3,6 @@ import { AppState, View, Text, ActivityIndicator, StyleSheet, Platform, StatusBa
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { NavigationContainer } from '@react-navigation/native'
 import { createNativeStackNavigator } from '@react-navigation/native-stack'
-import AsyncStorage from '@react-native-async-storage/async-storage'
 import Feather from '@expo/vector-icons/Feather'
 import { BudgetProvider, useBudgetDispatch } from './src/context/AppContext'
 import GestureRoot from './src/components/GestureRoot'
@@ -31,25 +30,7 @@ function AppStateListener({ children }) {
 }
 
 export default function App() {
-  const [ready, setReady] = useState(false)
-  const [initialRoute, setInitialRoute] = useState('Splash')
-
-  useEffect(() => {
-    ;(async () => {
-      setReady(true)
-    })()
-  }, [])
-
-  if (!ready) {
-    return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: darkTheme.sectionBackground }}>
-        <StatusBar barStyle="light-content" backgroundColor={darkTheme.sectionBackground} />
-        <Feather name="feather" size={40} color={darkTheme.accent} />
-        <Text style={{ fontSize: 20, fontWeight: '700', color: darkTheme.primaryText, marginTop: 12, letterSpacing: -0.3 }}>Sparrow</Text>
-        <ActivityIndicator style={{ marginTop: 24 }} color={darkTheme.accent} />
-      </View>
-    )
-  }
+  const [initialRoute] = useState('Splash')
 
   return (
     <View style={styles.root}>

@@ -1,0 +1,17 @@
+{
+  "name": "Sparrow",
+  "short_name": "Sparrow",
+  "description": "A budgeting app",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#111111",
+  "theme_color": "#111111",
+  "icons": [
+    {
+      "src": "/assets/icon.png",
+      "sizes": "1024x1024",
+      "type": "image/png"
+    }
+  ]
+}

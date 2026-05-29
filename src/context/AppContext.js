@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useReducer, useEffect, useRef, useCallback } from 'react'
+import React, { createContext, useContext, useReducer, useEffect, useRef, useCallback, useState } from 'react'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { DEFAULT_GLOBAL_DEFAULTS } from '../utils/featureUtils'
 import { uid } from '../utils/uuid'
@@ -7,6 +7,9 @@ const STORAGE_KEY = '@budgetlist:data'
 
 const BudgetStateContext = createContext(null)
 const BudgetDispatchContext = createContext(null)
+const BudgetHydratedContext = createContext(false)
+
+export { BudgetHydratedContext }
 
 function getInitialState() {
   return {
@@ -60,9 +63,12 @@ function reducer(state, action) {
       }
       const lists = [...state.lists, newList]
       if (action.payload.parentId) {
-        const parent = lists.find(l => l.id === action.payload.parentId)
-        if (parent) {
-          parent.subListIds = [...parent.subListIds, newList.id]
+        const parentIdx = lists.findIndex(l => l.id === action.payload.parentId)
+        if (parentIdx >= 0) {
+          lists[parentIdx] = {
+            ...lists[parentIdx],
+            subListIds: [...lists[parentIdx].subListIds, newList.id],
+          }
         }
       }
       const newState = { ...state, lists }
@@ -394,13 +400,15 @@ let persistTimer = null
 function persist(state) {
   if (persistTimer) clearTimeout(persistTimer)
   persistTimer = setTimeout(() => {
-    AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(state)).catch(() => {})
+    AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(state)).catch((err) => {
+      console.warn('Sparrow: Failed to save data.', err)
+    })
   }, 50)
 }
 
 export function BudgetProvider({ children }) {
   const [state, dispatch] = useReducer(reducer, null, getInitialState)
-  const loaded = useRef(false)
+  const [hydrated, setHydrated] = useState(false)
 
   useEffect(() => {
     AsyncStorage.getItem(STORAGE_KEY).then(data => {
@@ -411,16 +419,22 @@ export function BudgetProvider({ children }) {
             const migrated = migrateState(parsed)
             dispatch({ type: 'HYDRATE', payload: migrated })
           }
-        } catch (e) {}
+        } catch (e) {
+          console.warn('Sparrow: Failed to parse saved data.', e)
+        }
       }
-      loaded.current = true
+      setHydrated(true)
+    }).catch(() => {
+      setHydrated(true)
     })
   }, [])
 
   return (
     <BudgetStateContext.Provider value={state}>
       <BudgetDispatchContext.Provider value={dispatch}>
-        {children}
+        <BudgetHydratedContext.Provider value={hydrated}>
+          {children}
+        </BudgetHydratedContext.Provider>
       </BudgetDispatchContext.Provider>
     </BudgetStateContext.Provider>
   )

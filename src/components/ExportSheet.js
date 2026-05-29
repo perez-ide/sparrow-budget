@@ -1,11 +1,12 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react'
 import {
-  View, Text, TouchableOpacity, Modal, StyleSheet, ScrollView, Animated, PanResponder,
+  View, Text, TouchableOpacity, Modal, StyleSheet, ScrollView, Animated,
 } from 'react-native'
 import Feather from '@expo/vector-icons/Feather'
 import { useTheme } from '../theme/colours'
 import { useBudgetState } from '../context/AppContext'
 import { exportCsv } from '../utils/exportCsv'
+import useDragToDismiss from '../hooks/useDragToDismiss'
 
 export default function ExportSheet({ visible, onClose }) {
   const theme = useTheme()
@@ -34,16 +35,7 @@ export default function ExportSheet({ visible, onClose }) {
   const onCloseRef = useRef(onClose)
   onCloseRef.current = onClose
 
-  const translateY = useRef(new Animated.Value(0)).current
-  const panResponder = useRef(PanResponder.create({
-    onStartShouldSetPanResponder: () => true,
-    onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dy) > 5,
-    onPanResponderMove: (_, g) => { if (g.dy > 0) translateY.setValue(g.dy) },
-    onPanResponderRelease: (_, g) => {
-      if (g.dy > 60) onCloseRef.current()
-      else Animated.spring(translateY, { toValue: 0, useNativeDriver: true }).start()
-    },
-  })).current
+  const { translateY, panResponder } = useDragToDismiss(onClose)
 
   useEffect(() => { if (visible) translateY.setValue(0) }, [visible])
 

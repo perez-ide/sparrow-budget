@@ -64,7 +64,7 @@ export default function Toast() {
   return (
     <Animated.View style={[styles.toast, { opacity }]}>
       <Text style={styles.toastText}>Deleted</Text>
-      <TouchableOpacity onPress={handleUndo}>
+      <TouchableOpacity onPress={handleUndo} accessibilityLabel="Undo delete" accessibilityRole="button">
         <Text style={styles.undoBtn}>Undo</Text>
       </TouchableOpacity>
     </Animated.View>

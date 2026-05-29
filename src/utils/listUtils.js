@@ -1,6 +1,19 @@
+const spendCache = new Map()
+
+function getCacheKey(listId, lists) {
+  let hash = listId
+  for (const l of lists) {
+    hash += `|${l.id}:${l.items.length}:${l.subListIds.length}:${l.budgetCeiling || 0}`
+  }
+  return hash
+}
+
 export function computeTotalSpent(listId, allLists) {
+  const key = `spend:${getCacheKey(listId, allLists)}`
+  if (spendCache.has(key)) return spendCache.get(key)
+
   const list = allLists.find(l => l.id === listId)
-  if (!list) return 0
+  if (!list) { spendCache.set(key, 0); return 0 }
 
   const itemsTotal = list.items.reduce((sum, item) =>
     sum + (item.quantity * item.unitPrice), 0)
@@ -8,7 +21,13 @@ export function computeTotalSpent(listId, allLists) {
   const subListsTotal = list.subListIds.reduce((sum, subId) =>
     sum + computeTotalSpent(subId, allLists), 0)
 
-  return itemsTotal + subListsTotal
+  const result = itemsTotal + subListsTotal
+  spendCache.set(key, result)
+  return result
+}
+
+export function clearSpendCache() {
+  spendCache.clear()
 }
 
 export function computeOverage(listId, allLists) {
@@ -25,12 +44,6 @@ export function computeRemaining(listId, allLists) {
   return list.budgetCeiling - computeTotalSpent(listId, allLists)
 }
 
-export function getSubListOverageBadge(subListId, allLists) {
-  const overage = computeOverage(subListId, allLists)
-  if (overage <= 0) return null
-  return overage
-}
-
 export function getAllDescendantIds(listId, allLists) {
   const list = allLists.find(l => l.id === listId)
   if (!list) return []
@@ -39,13 +52,6 @@ export function getAllDescendantIds(listId, allLists) {
     ids.push(...getAllDescendantIds(subId, allLists))
   }
   return ids
-}
-
-export function findListContainingItem(itemId, allLists) {
-  for (const list of allLists) {
-    if (list.items.some(i => i.id === itemId)) return list
-  }
-  return null
 }
 
 export function getDashboardTotals(allLists) {
