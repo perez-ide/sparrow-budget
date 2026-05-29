@@ -14,6 +14,7 @@ import CalendarScreen from './src/screens/CalendarScreen'
 import SettingsScreen from './src/screens/SettingsScreen'
 import ArchiveScreen from './src/screens/ArchiveScreen'
 import OnboardingScreen from './src/screens/OnboardingScreen'
+import SplashScreen from './src/screens/SplashScreen'
 import { darkTheme } from './src/theme/colours'
 
 const Stack = createNativeStackNavigator()
@@ -31,13 +32,16 @@ function AppStateListener({ children }) {
 
 export default function App() {
   const [ready, setReady] = useState(false)
-  const [initialRoute, setInitialRoute] = useState('Onboarding')
+  const [initialRoute, setInitialRoute] = useState('Splash')
+  const [showSplash, setShowSplash] = useState(true)
 
   useEffect(() => {
     ;(async () => {
       const onboarded = await AsyncStorage.getItem('@sparrow:onboarding_done')
       if (onboarded) {
         setInitialRoute('Home')
+      } else {
+        setInitialRoute('Onboarding')
       }
       setReady(true)
     })()
@@ -68,6 +72,7 @@ export default function App() {
                     screenOptions={{ headerShown: false, animation: 'slide_from_right' }}
                     initialRouteName={initialRoute}
                   >
+                    <Stack.Screen name="Splash" component={SplashScreen} />
                     <Stack.Screen name="Onboarding" component={OnboardingScreen} />
                     <Stack.Screen name="Home" component={HomeScreen} />
                     <Stack.Screen name="Detail" component={ListDetailScreen} />
