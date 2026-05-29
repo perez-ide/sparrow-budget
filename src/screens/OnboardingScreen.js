@@ -1,7 +1,7 @@
 import React, { useRef, useState, useEffect } from 'react'
 import {
   View, Text, TouchableOpacity, StyleSheet, SafeAreaView,
-  useWindowDimensions, Animated, ScrollView,
+  useWindowDimensions, Animated,
 } from 'react-native'
 import Feather from '@expo/vector-icons/Feather'
 import AsyncStorage from '@react-native-async-storage/async-storage'
@@ -36,10 +36,11 @@ const PAGES = [
 
 export default function OnboardingScreen({ navigation }) {
   const theme = useTheme()
-  const [page, setPage] = useState(0)
   const { width } = useWindowDimensions()
+  const scrollX = useRef(new Animated.Value(0)).current
   const scrollRef = useRef(null)
   const pulseAnim = useRef(new Animated.Value(1)).current
+  const [page, setPage] = useState(0)
 
   useEffect(() => {
     const loop = Animated.loop(
@@ -52,13 +53,13 @@ export default function OnboardingScreen({ navigation }) {
     return () => loop.stop()
   }, [pulseAnim])
 
-  const onScroll = (e) => {
-    const x = e.nativeEvent.contentOffset.x
-    const index = Math.round(x / width)
-    if (index >= 0 && index < PAGES.length) {
-      setPage(index)
-    }
-  }
+  useEffect(() => {
+    const listener = scrollX.addListener(({ value }) => {
+      const idx = Math.round(value / width)
+      if (idx >= 0 && idx < PAGES.length) setPage(idx)
+    })
+    return () => scrollX.removeListener(listener)
+  }, [scrollX, width])
 
   const scrollTo = (index) => {
     scrollRef.current?.scrollTo({ x: index * width, animated: true })
@@ -92,14 +93,17 @@ export default function OnboardingScreen({ navigation }) {
         </View>
       </View>
 
-      <ScrollView
+      <Animated.ScrollView
         ref={scrollRef}
         horizontal
         pagingEnabled
         showsHorizontalScrollIndicator={false}
-        onScroll={onScroll}
-        scrollEventThrottle={16}
         bounces={false}
+        scrollEventThrottle={16}
+        onScroll={Animated.event(
+          [{ nativeEvent: { contentOffset: { x: scrollX } } }],
+          { useNativeDriver: false }
+        )}
       >
         {PAGES.map((item, i) => (
           <View key={i} style={[styles.page, { width }]}>
@@ -112,21 +116,33 @@ export default function OnboardingScreen({ navigation }) {
             <Text style={[styles.pageSubtitle, { color: theme.secondaryText }]}>{item.subtitle}</Text>
           </View>
         ))}
-      </ScrollView>
+      </Animated.ScrollView>
 
       <View style={styles.bottomSection}>
         <View style={styles.dots}>
-          {PAGES.map((_, i) => (
-            <TouchableOpacity key={i} onPress={() => scrollTo(i)}>
-              <View
-                style={[
-                  styles.dot,
-                  i === page && styles.dotActive,
-                  { backgroundColor: PAGES[i].colour },
-                ]}
-              />
-            </TouchableOpacity>
-          ))}
+          {PAGES.map((_, i) => {
+            const inputRange = [(i - 1) * width, i * width, (i + 1) * width]
+            const dotWidth = scrollX.interpolate({
+              inputRange,
+              outputRange: [8, 24, 8],
+              extrapolate: 'clamp',
+            })
+            const dotOpacity = scrollX.interpolate({
+              inputRange,
+              outputRange: [0.25, 1, 0.25],
+              extrapolate: 'clamp',
+            })
+            return (
+              <TouchableOpacity key={i} onPress={() => scrollTo(i)}>
+                <Animated.View
+                  style={[
+                    styles.dot,
+                    { backgroundColor: PAGES[i].colour, width: dotWidth, opacity: dotOpacity },
+                  ]}
+                />
+              </TouchableOpacity>
+            )
+          })}
         </View>
         <TouchableOpacity style={[styles.cta, { backgroundColor: current.colour }]} onPress={next}>
           <Text style={styles.ctaText}>{isLast ? 'Get Started' : 'Next'}</Text>
@@ -149,9 +165,8 @@ const styles = StyleSheet.create({
   pageTitle: { fontSize: 24, fontWeight: '700', textAlign: 'center', marginBottom: 12 },
   pageSubtitle: { fontSize: 15, textAlign: 'center', lineHeight: 22, paddingHorizontal: 8 },
   bottomSection: { alignItems: 'center', paddingBottom: 40, paddingHorizontal: 24 },
-  dots: { flexDirection: 'row', gap: 8, marginBottom: 28 },
-  dot: { width: 8, height: 8, borderRadius: 4, opacity: 0.25 },
-  dotActive: { opacity: 1, transform: [{ scale: 1.15 }] },
+  dots: { flexDirection: 'row', gap: 8, marginBottom: 28, alignItems: 'center' },
+  dot: { width: 8, height: 8, borderRadius: 4 },
   cta: {
     flexDirection: 'row', width: '100%', height: 50, borderRadius: 12,
     justifyContent: 'center', alignItems: 'center',
