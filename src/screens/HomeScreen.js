@@ -167,7 +167,7 @@ export default function HomeScreen({ navigation }) {
   }, [recentlyCompleted, theme, state.lists, navigation])
 
   const EmptyState = useMemo(() => (
-    <View style={[styles.empty, { paddingBottom: 100 }]}>
+    <View style={[styles.empty, { paddingBottom: 100, flex: 1 }]}>
       <Feather name="clipboard" size={40} color={theme.placeholderText} />
       {search.trim() ? (
         <Text style={[styles.emptyTitle, { color: theme.secondaryText }]}>No results found</Text>
@@ -229,7 +229,7 @@ const styles = StyleSheet.create({
   headerActions: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   headerBtn: { width: 44, height: 44, borderRadius: 22, justifyContent: 'center', alignItems: 'center' },
   list: { paddingTop: 8, paddingBottom: 100 },
-  empty: { justifyContent: 'center', alignItems: 'center', paddingHorizontal: 40, gap: 8, minHeight: 200 },
+  empty: { justifyContent: 'center', alignItems: 'center', paddingHorizontal: 40, gap: 8 },
   emptyTitle: { fontSize: 22, fontWeight: '600', textAlign: 'center' },
   emptySubtitle: { fontSize: 15, textAlign: 'center' },
   fab: { position: 'absolute', bottom: 24, alignSelf: 'center', width: 52, height: 52, borderRadius: 26, justifyContent: 'center', alignItems: 'center' },

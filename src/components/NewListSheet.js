@@ -180,7 +180,7 @@ export default function NewListSheet({ visible, onClose, existingList, parentLis
 const styles = StyleSheet.create({
   overlay: { flex: 1, justifyContent: 'flex-end' },
   backdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.40)' },
-  sheet: { borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 40, maxHeight: '85%' },
+  sheet: { borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 40, maxHeight: '85%' },
   handle: { width: 36, height: 4, borderRadius: 2, alignSelf: 'center', marginBottom: 16 },
   dragArea: { paddingVertical: 8, alignSelf: 'stretch' },
   title: { fontSize: 20, fontWeight: '600', textAlign: 'center', marginBottom: 20 },
