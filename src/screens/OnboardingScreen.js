@@ -63,7 +63,9 @@ export default function OnboardingScreen({ navigation }) {
 
   const next = () => {
     if (page === PAGES.length - 1) { done(); return }
-    flatListRef.current?.scrollToIndex({ index: page + 1, animated: true })
+    const nextPage = page + 1
+    setPage(nextPage)
+    flatListRef.current?.scrollToOffset({ offset: nextPage * width, animated: true })
   }
 
   const done = async () => {
@@ -110,19 +112,24 @@ export default function OnboardingScreen({ navigation }) {
         showsHorizontalScrollIndicator={false}
         onViewableItemsChanged={onViewableItemsChanged}
         viewabilityConfig={viewabilityConfig}
+        getItemLayout={(_, index) => ({ length: width, offset: width * index, index })}
       />
 
       <View style={styles.bottomSection}>
         <View style={styles.dots}>
           {PAGES.map((_, i) => (
-            <View
+            <TouchableOpacity
               key={i}
-              style={[
-                styles.dot,
-                i === page && styles.dotActive,
-                { backgroundColor: PAGES[i].colour },
-              ]}
-            />
+              onPress={() => { setPage(i); flatListRef.current?.scrollToOffset({ offset: i * width, animated: true }) }}
+            >
+              <View
+                style={[
+                  styles.dot,
+                  i === page && styles.dotActive,
+                  { backgroundColor: PAGES[i].colour },
+                ]}
+              />
+            </TouchableOpacity>
           ))}
         </View>
         <TouchableOpacity style={[styles.cta, { backgroundColor: current.colour }]} onPress={next}>
