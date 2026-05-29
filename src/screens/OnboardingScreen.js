@@ -53,8 +53,11 @@ export default function OnboardingScreen({ navigation }) {
   }, [pulseAnim])
 
   const onScroll = (e) => {
-    const index = Math.round(e.nativeEvent.contentOffset.x / width)
-    setPage(index)
+    const x = e.nativeEvent.contentOffset.x
+    const index = Math.round(x / width)
+    if (index >= 0 && index < PAGES.length) {
+      setPage(index)
+    }
   }
 
   const scrollTo = (index) => {
@@ -94,7 +97,8 @@ export default function OnboardingScreen({ navigation }) {
         horizontal
         pagingEnabled
         showsHorizontalScrollIndicator={false}
-        onMomentumScrollEnd={onScroll}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
         bounces={false}
       >
         {PAGES.map((item, i) => (
