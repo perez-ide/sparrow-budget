@@ -101,7 +101,7 @@ export default function OnboardingScreen({ navigation }) {
 
   const done = async () => {
     await AsyncStorage.setItem('@sparrow:onboarding_done', 'true')
-    navigation.replace('Home')
+    navigation.replace('Splash')
   }
 
   const isLast = page === PAGES.length - 1

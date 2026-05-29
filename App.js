@@ -33,16 +33,9 @@ function AppStateListener({ children }) {
 export default function App() {
   const [ready, setReady] = useState(false)
   const [initialRoute, setInitialRoute] = useState('Splash')
-  const [showSplash, setShowSplash] = useState(true)
 
   useEffect(() => {
     ;(async () => {
-      const onboarded = await AsyncStorage.getItem('@sparrow:onboarding_done')
-      if (onboarded) {
-        setInitialRoute('Home')
-      } else {
-        setInitialRoute('Onboarding')
-      }
       setReady(true)
     })()
   }, [])
