@@ -14,7 +14,6 @@ import CalendarScreen from './src/screens/CalendarScreen'
 import SettingsScreen from './src/screens/SettingsScreen'
 import ArchiveScreen from './src/screens/ArchiveScreen'
 import OnboardingScreen from './src/screens/OnboardingScreen'
-import LoginScreen from './src/screens/LoginScreen'
 import { darkTheme } from './src/theme/colours'
 
 const Stack = createNativeStackNavigator()
@@ -38,8 +37,7 @@ export default function App() {
     ;(async () => {
       const onboarded = await AsyncStorage.getItem('@sparrow:onboarding_done')
       if (onboarded) {
-        const user = await AsyncStorage.getItem('@sparrow:user')
-        setInitialRoute(user ? 'Home' : 'Login')
+        setInitialRoute('Home')
       }
       setReady(true)
     })()
@@ -71,7 +69,6 @@ export default function App() {
                     initialRouteName={initialRoute}
                   >
                     <Stack.Screen name="Onboarding" component={OnboardingScreen} />
-                    <Stack.Screen name="Login" component={LoginScreen} />
                     <Stack.Screen name="Home" component={HomeScreen} />
                     <Stack.Screen name="Detail" component={ListDetailScreen} />
                     <Stack.Screen name="Calendar" component={CalendarScreen} />

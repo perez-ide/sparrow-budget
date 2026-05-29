@@ -266,11 +266,11 @@ export default function ListSettingsSheet({ visible, onClose, listId }) {
 
 const styles = StyleSheet.create({
   overlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.40)' },
-  sheet: { position: 'absolute', bottom: 0, left: 0, right: 0, borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingTop: 12, paddingBottom: 40, paddingHorizontal: 20, maxHeight: '90%' },
+  sheet: { position: 'absolute', bottom: 0, left: 0, right: 0, borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingTop: 12, paddingBottom: 40, paddingHorizontal: 24, maxHeight: '90%' },
   handle: { width: 36, height: 4, borderRadius: 2, alignSelf: 'center', marginBottom: 16 },
   dragArea: { paddingVertical: 8, alignSelf: 'stretch' },
   title: { fontSize: 20, fontWeight: '600', textAlign: 'center', marginBottom: 16 },
-  input: { height: 44, paddingHorizontal: 10, borderWidth: 1, borderRadius: 10, fontSize: 17, marginBottom: 16, overflow: 'visible' },
+  input: { height: 44, paddingHorizontal: 12, borderWidth: 1, borderRadius: 10, fontSize: 17, marginBottom: 16, overflow: 'visible' },
   colourPicker: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 10, marginBottom: 20 },
   swatch: { width: 28, height: 28, borderRadius: 14, borderWidth: 2, borderColor: 'transparent' },
   sectionHeader: { fontSize: 11, fontWeight: '400', letterSpacing: 0.08, marginBottom: 8, marginTop: 4 },

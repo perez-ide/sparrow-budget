@@ -1,7 +1,7 @@
 import React, { useRef, useState, useEffect } from 'react'
 import {
   View, Text, TouchableOpacity, StyleSheet, SafeAreaView,
-  useWindowDimensions, Animated,
+  useWindowDimensions, Animated, FlatList,
 } from 'react-native'
 import Feather from '@expo/vector-icons/Feather'
 import AsyncStorage from '@react-native-async-storage/async-storage'
@@ -38,12 +38,9 @@ export default function OnboardingScreen({ navigation }) {
   const theme = useTheme()
   const [page, setPage] = useState(0)
   const { width } = useWindowDimensions()
-  const isLast = page === PAGES.length - 1
-  const current = PAGES[page]
+  const flatListRef = useRef(null)
 
   const pulseAnim = useRef(new Animated.Value(1)).current
-  const fadeAnim = useRef(new Animated.Value(1)).current
-  const slideAnim = useRef(new Animated.Value(0)).current
 
   useEffect(() => {
     const loop = Animated.loop(
@@ -56,24 +53,38 @@ export default function OnboardingScreen({ navigation }) {
     return () => loop.stop()
   }, [pulseAnim])
 
-  useEffect(() => {
-    fadeAnim.setValue(0)
-    slideAnim.setValue(20)
-    Animated.parallel([
-      Animated.timing(fadeAnim, { toValue: 1, duration: 350, useNativeDriver: true }),
-      Animated.timing(slideAnim, { toValue: 0, duration: 350, useNativeDriver: true }),
-    ]).start()
-  }, [page, fadeAnim, slideAnim])
+  const onViewableItemsChanged = useRef(({ viewableItems }) => {
+    if (viewableItems.length > 0) {
+      setPage(viewableItems[0].index)
+    }
+  }).current
+
+  const viewabilityConfig = useRef({ viewAreaCoveragePercentThreshold: 50 }).current
 
   const next = () => {
-    if (isLast) { done(); return }
-    setPage(p => p + 1)
+    if (page === PAGES.length - 1) { done(); return }
+    flatListRef.current?.scrollToIndex({ index: page + 1, animated: true })
   }
 
   const done = async () => {
     await AsyncStorage.setItem('@sparrow:onboarding_done', 'true')
-    navigation.replace('Login')
+    navigation.replace('Home')
   }
+
+  const renderItem = ({ item }) => (
+    <View style={[styles.page, { width }]}>
+      <Animated.View style={[styles.iconCircle, { backgroundColor: item.colour + '18' }]}>
+        <Animated.View style={{ transform: [{ scale: pulseAnim }] }}>
+          <Feather name={item.icon} size={56} color={item.colour} />
+        </Animated.View>
+      </Animated.View>
+      <Text style={[styles.pageTitle, { color: theme.primaryText }]}>{item.title}</Text>
+      <Text style={[styles.pageSubtitle, { color: theme.secondaryText }]}>{item.subtitle}</Text>
+    </View>
+  )
+
+  const isLast = page === PAGES.length - 1
+  const current = PAGES[page]
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.sectionBackground }]}>
@@ -89,17 +100,17 @@ export default function OnboardingScreen({ navigation }) {
         </View>
       </View>
 
-      <View style={[styles.page, { width }]}>
-        <Animated.View style={[styles.iconCircle, { backgroundColor: current.colour + '18' }]}>
-          <Animated.View style={{ transform: [{ scale: pulseAnim }] }}>
-            <Feather name={current.icon} size={56} color={current.colour} />
-          </Animated.View>
-        </Animated.View>
-        <Animated.View style={{ opacity: fadeAnim, transform: [{ translateY: slideAnim }] }}>
-          <Text style={[styles.pageTitle, { color: theme.primaryText }]}>{current.title}</Text>
-          <Text style={[styles.pageSubtitle, { color: theme.secondaryText }]}>{current.subtitle}</Text>
-        </Animated.View>
-      </View>
+      <FlatList
+        ref={flatListRef}
+        data={PAGES}
+        renderItem={renderItem}
+        keyExtractor={(_, i) => String(i)}
+        horizontal
+        pagingEnabled
+        showsHorizontalScrollIndicator={false}
+        onViewableItemsChanged={onViewableItemsChanged}
+        viewabilityConfig={viewabilityConfig}
+      />
 
       <View style={styles.bottomSection}>
         <View style={styles.dots}>
