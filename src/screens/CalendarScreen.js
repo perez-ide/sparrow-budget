@@ -3,6 +3,7 @@ import {
   View, Text, TouchableOpacity, StyleSheet, SafeAreaView,
   FlatList, PanResponder, Animated, useWindowDimensions,
 } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Feather from '@expo/vector-icons/Feather'
 import { useTheme } from '../theme/colours'
 import { useBudgetState } from '../context/AppContext'
@@ -18,6 +19,7 @@ const SWIPE_THRESHOLD = 50
 export default function CalendarScreen({ navigation }) {
   const theme = useTheme()
   const state = useBudgetState()
+  const insets = useSafeAreaInsets()
   const { width: windowWidth } = useWindowDimensions()
   const now = new Date()
   const [year, setYear] = useState(now.getFullYear())
@@ -82,7 +84,7 @@ export default function CalendarScreen({ navigation }) {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.sectionBackground }]}>
-      <View style={styles.nav}>
+      <View style={[styles.nav, { paddingTop: insets.top }]}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Feather name="chevron-left" size={22} color={theme.accent} />
           <Text style={[styles.backText, { color: theme.accent }]}>Back</Text>
@@ -208,7 +210,7 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   nav: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    height: 44, paddingHorizontal: 16,
+    minHeight: 44, paddingHorizontal: 16,
   },
   backBtn: { flexDirection: 'row', alignItems: 'center' },
   backText: { fontSize: 17, marginLeft: 2 },

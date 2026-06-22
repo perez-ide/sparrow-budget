@@ -211,7 +211,7 @@ export default function HomeScreen({ navigation }) {
         refreshing={false}
       />
 
-      <TouchableOpacity style={[styles.fab, { backgroundColor: theme.accentDeep }]} onPress={openNewList} activeOpacity={0.8} accessibilityLabel="Create new list" accessibilityRole="button">
+      <TouchableOpacity style={[styles.fab, { bottom: insets.bottom + 24, backgroundColor: theme.accentDeep }]} onPress={openNewList} activeOpacity={0.8} accessibilityLabel="Create new list" accessibilityRole="button">
         <Feather name="plus" size={24} color="#fff" />
       </TouchableOpacity>
 
@@ -236,7 +236,7 @@ const styles = StyleSheet.create({
   empty: { justifyContent: 'center', alignItems: 'center', paddingHorizontal: 40, gap: 8 },
   emptyTitle: { fontSize: 22, fontWeight: '600', textAlign: 'center' },
   emptySubtitle: { fontSize: 15, textAlign: 'center' },
-  fab: { position: 'absolute', bottom: 24, alignSelf: 'center', width: 52, height: 52, borderRadius: 26, justifyContent: 'center', alignItems: 'center' },
+  fab: { position: 'absolute', alignSelf: 'center', width: 52, height: 52, borderRadius: 26, justifyContent: 'center', alignItems: 'center' },
   sectionLabel: { fontSize: 11, fontWeight: '400', letterSpacing: 0.08, paddingHorizontal: 20, paddingVertical: 8, marginTop: 8 },
   subRowWrapper: { marginLeft: 40, marginBottom: 4, marginRight: 20 },
   subRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, paddingHorizontal: 14, borderRadius: 10, borderLeftWidth: 3 },

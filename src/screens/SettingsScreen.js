@@ -3,6 +3,7 @@ import {
   View, Text, TouchableOpacity, StyleSheet, SafeAreaView,
   ScrollView, Switch,
 } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Feather from '@expo/vector-icons/Feather'
 import * as Haptics from '../utils/haptics'
 import { confirm } from '../utils/confirm'
@@ -22,6 +23,7 @@ export default function SettingsScreen({ navigation }) {
   const theme = useTheme()
   const state = useBudgetState()
   const dispatch = useBudgetDispatch()
+  const insets = useSafeAreaInsets()
   const globalDefaults = state.settings ? state.settings.globalDefaults : DEFAULT_GLOBAL_DEFAULTS
   const [exportVisible, setExportVisible] = useState(false)
 
@@ -75,7 +77,7 @@ export default function SettingsScreen({ navigation }) {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.sectionBackground }]}>
-      <View style={styles.nav}>
+      <View style={[styles.nav, { paddingTop: insets.top }]}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Feather name="chevron-left" size={22} color={theme.accent} />
           <Text style={[styles.backText, { color: theme.accent }]}>Back</Text>
@@ -143,7 +145,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    height: 44,
+    minHeight: 44,
     paddingHorizontal: 16,
   },
   backBtn: {

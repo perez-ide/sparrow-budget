@@ -3,6 +3,7 @@ import {
   View, Text, TouchableOpacity, StyleSheet, SafeAreaView,
   FlatList, KeyboardAvoidingView, Platform, Alert,
 } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Feather from '@expo/vector-icons/Feather'
 import * as Haptics from '../utils/haptics'
 import { confirmDestructive } from '../utils/confirm'
@@ -29,6 +30,7 @@ export default function ListDetailScreen({ route, navigation }) {
   const theme = useTheme()
   const state = useBudgetState()
   const dispatch = useBudgetDispatch()
+  const insets = useSafeAreaInsets()
 
   const list = state.lists.find(l => l.id === listId)
   const parentList = list && list.parentId ? state.lists.find(l => l.id === list.parentId) : null
@@ -168,7 +170,7 @@ export default function ListDetailScreen({ route, navigation }) {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.sectionBackground }]}>
-      <View style={[styles.nav, { backgroundColor: theme.sectionBackground }]}>
+      <View style={[styles.nav, { paddingTop: insets.top, backgroundColor: theme.sectionBackground }]}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Feather name="chevron-left" size={22} color={theme.accent} />
           <Text style={[styles.backText, { color: theme.accent }]}>Back</Text>
@@ -185,7 +187,7 @@ export default function ListDetailScreen({ route, navigation }) {
         </View>
       </View>
 
-      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <FlatList
           data={mergedRows}
           keyExtractor={item => item.key}
@@ -229,7 +231,7 @@ export default function ListDetailScreen({ route, navigation }) {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   flex: { flex: 1 },
-  nav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: 44, paddingHorizontal: 16 },
+  nav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44, paddingHorizontal: 16 },
   backBtn: { flexDirection: 'row', alignItems: 'center' },
   backText: { fontSize: 17, marginLeft: 2 },
   navRight: { flexDirection: 'row', alignItems: 'center', gap: 4 },

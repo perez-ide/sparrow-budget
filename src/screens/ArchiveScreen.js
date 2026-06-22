@@ -3,6 +3,7 @@ import {
   View, Text, TouchableOpacity, StyleSheet, SafeAreaView,
   FlatList,
 } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Feather from '@expo/vector-icons/Feather'
 import { useTheme } from '../theme/colours'
 import { useBudgetState } from '../context/AppContext'
@@ -15,6 +16,7 @@ const MONTHS_FULL = ['January','February','March','April','May','June','July','A
 export default function ArchiveScreen({ navigation }) {
   const theme = useTheme()
   const state = useBudgetState()
+  const insets = useSafeAreaInsets()
   const globalDefaults = state.settings ? state.settings.globalDefaults : {}
   const showHistory = isFeatureEnabled('budgetHistory', null, globalDefaults)
 
@@ -46,7 +48,7 @@ export default function ArchiveScreen({ navigation }) {
   if (!showHistory) {
     return (
       <SafeAreaView style={[styles.container, { backgroundColor: theme.sectionBackground }]}>
-        <View style={styles.nav}>
+        <View style={[styles.nav, { paddingTop: insets.top }]}>
           <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
             <Feather name="chevron-left" size={22} color={theme.accent} />
             <Text style={[styles.backText, { color: theme.accent }]}>Back</Text>
@@ -66,7 +68,7 @@ export default function ArchiveScreen({ navigation }) {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.sectionBackground }]}>
-      <View style={styles.nav}>
+      <View style={[styles.nav, { paddingTop: insets.top }]}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Feather name="chevron-left" size={22} color={theme.accent} />
           <Text style={[styles.backText, { color: theme.accent }]}>Back</Text>
@@ -136,7 +138,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    height: 44,
+    minHeight: 44,
     paddingHorizontal: 16,
   },
   backBtn: {
