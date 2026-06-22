@@ -15,7 +15,9 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.sparrow.app",
-      "associatedDomains": ["applinks:sparrow.app"]
+      "associatedDomains": [
+        "applinks:sparrow.app"
+      ]
     },
     "android": {
       "adaptiveIcon": {
@@ -41,7 +43,7 @@
     },
     "extra": {
       "eas": {
-        "projectId": "d5ea52b9-ae00-4dd3-8fa5-d82295c9be62"
+        "projectId": "8fc8df08-94e9-4a7e-accf-41bed94b2475"
       }
     },
     "plugins": [
@@ -49,6 +51,7 @@
       "expo-web-browser",
       "expo-apple-authentication",
       "@config-plugins/detox"
-    ]
+    ],
+    "owner": "p.erezide"
   }
 }
