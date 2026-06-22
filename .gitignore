@@ -44,3 +44,4 @@ yarn-error.*
 # backup files
 * 2.js
 * 2.json
+*.apk
