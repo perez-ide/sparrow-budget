@@ -5,7 +5,7 @@ import {
 } from 'react-native'
 import Feather from '@expo/vector-icons/Feather'
 import { useTheme } from '../theme/colours'
-import { signUpWithEmail, signInWithEmail } from '../services/auth'
+import { signUpWithEmail, signInWithEmail, signInWithGoogle } from '../services/auth'
 import { useAuth } from '../context/AuthContext'
 
 export default function LoginScreen({ navigation }) {
@@ -16,6 +16,7 @@ export default function LoginScreen({ navigation }) {
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [loading, setLoading] = useState(false)
+  const [googleLoading, setGoogleLoading] = useState(false)
   const [error, setError] = useState('')
 
   const handleAuth = async () => {
@@ -56,6 +57,20 @@ export default function LoginScreen({ navigation }) {
     navigation.replace('Home')
   }
 
+  const handleGoogleSignIn = async () => {
+    setError('')
+    setGoogleLoading(true)
+    try {
+      await signInWithGoogle()
+      navigation.replace('Home')
+    } catch (e) {
+      if (e?.code === 'SIGN_IN_CANCELLED') return
+      setError(e.message || 'Google sign-in failed.')
+    } finally {
+      setGoogleLoading(false)
+    }
+  }
+
   const isSignup = mode === 'signup'
 
   return (
@@ -70,6 +85,25 @@ export default function LoginScreen({ navigation }) {
           <Text style={[styles.subtitle, { color: theme.secondaryText }]}>
             {isSignup ? 'Create an account to sync across devices' : 'Sign in to sync your data'}
           </Text>
+
+          <View style={styles.dividerRow}>
+            <View style={[styles.dividerLine, { backgroundColor: theme.separator }]} />
+            <Text style={[styles.dividerText, { color: theme.secondaryText }]}>or</Text>
+            <View style={[styles.dividerLine, { backgroundColor: theme.separator }]} />
+          </View>
+
+          <TouchableOpacity
+            style={[styles.googleBtn, { backgroundColor: theme.cardBackground, borderColor: theme.separator }]}
+            onPress={handleGoogleSignIn}
+            disabled={googleLoading}
+            accessibilityLabel="Sign in with Google"
+            accessibilityRole="button"
+          >
+            <Feather name="chrome" size={20} color={theme.primaryText} />
+            <Text style={[styles.googleBtnText, { color: theme.primaryText }]}>
+              {googleLoading ? 'Please wait...' : 'Continue with Google'}
+            </Text>
+          </TouchableOpacity>
 
           <View style={styles.form}>
             <TextInput
@@ -156,6 +190,16 @@ const styles = StyleSheet.create({
     height: 50, borderRadius: 12, justifyContent: 'center', alignItems: 'center', marginTop: 8,
   },
   primaryBtnText: { color: '#fff', fontSize: 16, fontWeight: '600' },
+  dividerRow: {
+    flexDirection: 'row', alignItems: 'center', width: '100%', marginTop: 16, marginBottom: 12,
+  },
+  dividerLine: { flex: 1, height: 1 },
+  dividerText: { marginHorizontal: 12, fontSize: 13 },
+  googleBtn: {
+    height: 50, borderRadius: 12, justifyContent: 'center', alignItems: 'center',
+    borderWidth: 1, width: '100%', flexDirection: 'row', gap: 10,
+  },
+  googleBtnText: { fontSize: 16, fontWeight: '500' },
   switchRow: { marginTop: 20, padding: 8 },
   switchText: { fontSize: 14, fontWeight: '500', textDecorationLine: 'underline' },
   skipRow: { marginTop: 12, padding: 8 },
