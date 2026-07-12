@@ -2,6 +2,7 @@ import React, { createContext, useContext, useReducer, useEffect, useRef, useCal
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { DEFAULT_GLOBAL_DEFAULTS } from '../utils/featureUtils'
 import { uid } from '../utils/uuid'
+import { clearSpendCache } from '../utils/listUtils'
 
 const STORAGE_KEY = '@budgetlist:data'
 
@@ -23,6 +24,7 @@ function getInitialState() {
 }
 
 function reducer(state, action) {
+  clearSpendCache()
   switch (action.type) {
     case 'HYDRATE':
       return { ...state, ...action.payload }
