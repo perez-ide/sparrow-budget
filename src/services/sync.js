@@ -87,7 +87,7 @@ function serverToState(serverLists, serverItems) {
 }
 
 export async function pullFromServer(userId) {
-  if (!userId) return null
+  if (!userId || !supabase) return null
 
   const { data: serverLists, error: listsErr } = await supabase
     .from('lists')
@@ -113,7 +113,7 @@ export async function pullFromServer(userId) {
 }
 
 export async function pushToServer(state, userId) {
-  if (!userId || syncing) return
+  if (!userId || !supabase || syncing) return
 
   syncing = true
   try {

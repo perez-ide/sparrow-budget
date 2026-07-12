@@ -16,6 +16,11 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     mountedRef.current = true
 
+    if (!supabase) {
+      setLoading(false)
+      return () => { mountedRef.current = false }
+    }
+
     supabase.auth.getSession().then(({ data: { session: s } }) => {
       if (!mountedRef.current) return
       setSession(s)

@@ -438,17 +438,19 @@ export function BudgetProvider({ children }) {
 
       try {
         const { supabase } = require('../services/supabase')
-        const { data: { session } } = await supabase.auth.getSession()
-        const user = session?.user
-        if (user) {
-          setCurrentUser(user)
-          const serverState = await pullFromServer(user.id)
-          if (serverState && serverState.lists.length > 0) {
-            if (!localState || localState.lists.length === 0) {
-              dispatch({ type: 'HYDRATE', payload: serverState })
-              AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(serverState))
-              setHydrated(true)
-              return
+        if (supabase) {
+          const { data: { session } } = await supabase.auth.getSession()
+          const user = session?.user
+          if (user) {
+            setCurrentUser(user)
+            const serverState = await pullFromServer(user.id)
+            if (serverState && serverState.lists.length > 0) {
+              if (!localState || localState.lists.length === 0) {
+                dispatch({ type: 'HYDRATE', payload: serverState })
+                AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(serverState))
+                setHydrated(true)
+                return
+              }
             }
           }
         }
