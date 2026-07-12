@@ -53,15 +53,8 @@
       "@react-native-community/datetimepicker",
       "expo-web-browser",
       "expo-apple-authentication",
-      "@config-plugins/detox",
-      [
-        "@react-native-google-signin/google-signin",
-        {
-          "iosUrlScheme": ""
-        }
-      ]
+      "@config-plugins/detox"
     ],
     "owner": "p.erezide"
   }
-}
 }
