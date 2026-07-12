@@ -3,6 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import { DEFAULT_GLOBAL_DEFAULTS } from '../utils/featureUtils'
 import { uid } from '../utils/uuid'
 import { clearSpendCache } from '../utils/listUtils'
+import { pullFromServer, scheduleSync } from '../services/sync'
 
 const STORAGE_KEY = '@budgetlist:data'
 
@@ -399,12 +400,21 @@ function reducer(state, action) {
 }
 
 let persistTimer = null
+let currentUserRef = null
+
+export function setCurrentUser(user) {
+  currentUserRef = user
+}
+
 function persist(state) {
   if (persistTimer) clearTimeout(persistTimer)
   persistTimer = setTimeout(() => {
     AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(state)).catch((err) => {
       console.warn('Sparrow: Failed to save data.', err)
     })
+    if (currentUserRef) {
+      scheduleSync(state, currentUserRef.id)
+    }
   }, 50)
 }
 
@@ -413,17 +423,41 @@ export function BudgetProvider({ children }) {
   const [hydrated, setHydrated] = useState(false)
 
   useEffect(() => {
-    AsyncStorage.getItem(STORAGE_KEY).then(data => {
+    AsyncStorage.getItem(STORAGE_KEY).then(async data => {
+      let localState = null
       if (data) {
         try {
           const parsed = JSON.parse(data)
           if (parsed && typeof parsed === 'object') {
-            const migrated = migrateState(parsed)
-            dispatch({ type: 'HYDRATE', payload: migrated })
+            localState = migrateState(parsed)
           }
         } catch (e) {
           console.warn('Sparrow: Failed to parse saved data.', e)
         }
+      }
+
+      try {
+        const { supabase } = require('../services/supabase')
+        const { data: { session } } = await supabase.auth.getSession()
+        const user = session?.user
+        if (user) {
+          setCurrentUser(user)
+          const serverState = await pullFromServer(user.id)
+          if (serverState && serverState.lists.length > 0) {
+            if (!localState || localState.lists.length === 0) {
+              dispatch({ type: 'HYDRATE', payload: serverState })
+              AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(serverState))
+              setHydrated(true)
+              return
+            }
+          }
+        }
+      } catch (e) {
+        console.warn('Sparrow: Sync pull failed.', e.message)
+      }
+
+      if (localState) {
+        dispatch({ type: 'HYDRATE', payload: localState })
       }
       setHydrated(true)
     }).catch(() => {

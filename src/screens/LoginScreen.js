@@ -1,125 +1,163 @@
-import React, { useRef } from 'react'
+import React, { useState } from 'react'
 import {
-  View, Text, TouchableOpacity, StyleSheet, SafeAreaView, Alert, Platform,
+  View, Text, TextInput, TouchableOpacity, StyleSheet,
+  SafeAreaView, Alert, KeyboardAvoidingView, Platform,
 } from 'react-native'
 import Feather from '@expo/vector-icons/Feather'
-import AsyncStorage from '@react-native-async-storage/async-storage'
 import { useTheme } from '../theme/colours'
-
-const isWeb = Platform.OS === 'web'
-
-function useGoogleAuth() {
-  try {
-    if (!isWeb) {
-      const { useAutoDiscovery, useAuthRequest, makeRedirectUri } = require('expo-auth-session')
-      const discovery = useAutoDiscovery('https://accounts.google.com')
-      return useAuthRequest(
-        {
-          clientId: 'YOUR_GOOGLE_CLIENT_ID',
-          iosClientId: 'YOUR_IOS_CLIENT_ID',
-          redirectUri: makeRedirectUri({ native: 'com.sparrow.app:/oauth2redirect/google' }),
-          scopes: ['openid', 'profile', 'email'],
-        },
-        discovery
-      )
-    }
-  } catch {}
-  return [null, null, null]
-}
+import { signUpWithEmail, signInWithEmail } from '../services/auth'
+import { useAuth } from '../context/AuthContext'
 
 export default function LoginScreen({ navigation }) {
   const theme = useTheme()
-  const [request, response, promptAsync] = useGoogleAuth()
-  const handledRef = useRef(false)
+  const { user } = useAuth()
+  const [mode, setMode] = useState('signin')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
 
-  if (response?.type === 'success' && !handledRef.current) {
-    handledRef.current = true
-    completeAuth('google', { accessToken: response.params.access_token })
-  }
+  const handleAuth = async () => {
+    setError('')
+    if (!email.trim() || !password.trim()) {
+      setError('Email and password are required.')
+      return
+    }
+    if (mode === 'signup' && password !== confirmPassword) {
+      setError('Passwords do not match.')
+      return
+    }
+    if (password.length < 6) {
+      setError('Password must be at least 6 characters.')
+      return
+    }
 
-  const completeAuth = async (provider, data) => {
-    await AsyncStorage.setItem('@sparrow:user', JSON.stringify({ provider, ...data }))
-    navigation.replace('Home')
+    setLoading(true)
+    try {
+      if (mode === 'signin') {
+        await signInWithEmail(email.trim(), password)
+      } else {
+        await signUpWithEmail(email.trim(), password)
+      }
+      if (mode === 'signup') {
+        Alert.alert('Check your email', 'We sent a confirmation link. You can sign in after verifying.')
+        setMode('signin')
+      }
+      navigation.replace('Home')
+    } catch (e) {
+      setError(e.message || 'Something went wrong.')
+    } finally {
+      setLoading(false)
+    }
   }
 
   const handleSkip = async () => {
-    await AsyncStorage.setItem('@sparrow:user', JSON.stringify({ skipped: true }))
     navigation.replace('Home')
   }
 
-  const handleGoogle = async () => {
-    if (isWeb) {
-      if (!window.confirm('Google Sign-In is not available on web.\n\nTap OK to continue without signing in.')) return
-      handleSkip()
-      return
-    }
-    if (promptAsync) await promptAsync()
-  }
-
-  const handleApple = async () => {
-    if (isWeb) { handleSkip(); return }
-    try {
-      const AppleAuth = require('expo-apple-authentication')
-      const credential = await AppleAuth.signInAsync({
-        requestedScopes: [
-          AppleAuth.AppleAuthenticationScope.FULL_NAME,
-          AppleAuth.AppleAuthenticationScope.EMAIL,
-        ],
-      })
-      completeAuth('apple', { userId: credential.user, email: credential.email })
-    } catch (e) {
-      if (e.code === 'ERR_CANCELED') return
-      handleSkip()
-    }
-  }
-
-  let AppleBtn = null
-  try {
-    if (!isWeb) {
-      const AppleAuth = require('expo-apple-authentication')
-      AppleBtn = (
-        <AppleAuth.AppleAuthenticationButton
-          buttonType={AppleAuth.AppleAuthenticationButtonType.SIGN_IN}
-          buttonStyle={AppleAuth.AppleAuthenticationButtonStyle.BLACK}
-          cornerRadius={12}
-          style={styles.appleBtn}
-          onPress={handleApple}
-        />
-      )
-    }
-  } catch {}
+  const isSignup = mode === 'signup'
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.sectionBackground }]}>
-      <View style={styles.content}>
-        <Feather name="feather" size={56} color={theme.accent} />
-        <Text style={[styles.title, { color: theme.primaryText }]}>Sparrow</Text>
-        <Text style={[styles.subtitle, { color: theme.secondaryText }]}>A Budgeting App</Text>
-        <Text style={[styles.tagline, { color: theme.secondaryText }]}>Sign in to sync across devices, or skip to start budgeting right away.</Text>
+      <KeyboardAvoidingView
+        style={styles.flex}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      >
+        <View style={styles.content}>
+          <Feather name="feather" size={48} color={theme.accent} />
+          <Text style={[styles.title, { color: theme.primaryText }]}>Sparrow</Text>
+          <Text style={[styles.subtitle, { color: theme.secondaryText }]}>
+            {isSignup ? 'Create an account to sync across devices' : 'Sign in to sync your data'}
+          </Text>
 
-        <TouchableOpacity style={[styles.btn, { backgroundColor: theme.cardBackground, borderWidth: 0.5, borderColor: theme.separator }]} onPress={handleGoogle}>
-          <Feather name="mail" size={20} color={theme.primaryText} />
-          <Text style={[styles.btnText, { color: theme.primaryText }]}>Continue with Google</Text>
-        </TouchableOpacity>
+          <View style={styles.form}>
+            <TextInput
+              style={[styles.input, { backgroundColor: theme.cardBackground, borderColor: theme.separator, color: theme.primaryText }]}
+              placeholder="Email"
+              placeholderTextColor={theme.placeholderText}
+              value={email}
+              onChangeText={setEmail}
+              keyboardType="email-address"
+              autoCapitalize="none"
+              autoCorrect={false}
+              accessibilityLabel="Email address"
+            />
+            <TextInput
+              style={[styles.input, { backgroundColor: theme.cardBackground, borderColor: theme.separator, color: theme.primaryText }]}
+              placeholder="Password"
+              placeholderTextColor={theme.placeholderText}
+              value={password}
+              onChangeText={setPassword}
+              secureTextEntry
+              accessibilityLabel="Password"
+            />
+            {isSignup && (
+              <TextInput
+                style={[styles.input, { backgroundColor: theme.cardBackground, borderColor: theme.separator, color: theme.primaryText }]}
+                placeholder="Confirm password"
+                placeholderTextColor={theme.placeholderText}
+                value={confirmPassword}
+                onChangeText={setConfirmPassword}
+                secureTextEntry
+                accessibilityLabel="Confirm password"
+              />
+            )}
 
-        {AppleBtn}
+            {error ? (
+              <Text style={[styles.error, { color: theme.negative }]}>{error}</Text>
+            ) : null}
 
-        <TouchableOpacity onPress={handleSkip} style={styles.skipRow}>
-          <Text style={[styles.skipLabel, { color: theme.secondaryText }]}>Skip for now</Text>
-        </TouchableOpacity>
-      </View>
+            <TouchableOpacity
+              style={[styles.primaryBtn, { backgroundColor: theme.accent }]}
+              onPress={handleAuth}
+              disabled={loading}
+              accessibilityLabel={isSignup ? 'Create account' : 'Sign in'}
+              accessibilityRole="button"
+            >
+              <Text style={styles.primaryBtnText}>
+                {loading ? 'Please wait...' : isSignup ? 'Create Account' : 'Sign In'}
+              </Text>
+            </TouchableOpacity>
+          </View>
+
+          <TouchableOpacity
+            onPress={() => { setMode(isSignup ? 'signin' : 'signup'); setError('') }}
+            style={styles.switchRow}
+            accessibilityLabel={isSignup ? 'Already have an account? Sign in' : "Don't have an account? Create one"}
+            accessibilityRole="button"
+          >
+            <Text style={[styles.switchText, { color: theme.secondaryText }]}>
+              {isSignup ? 'Already have an account? Sign in' : "Don't have an account? Create one"}
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity onPress={handleSkip} style={styles.skipRow}>
+            <Text style={[styles.skipLabel, { color: theme.secondaryText }]}>Skip for now</Text>
+          </TouchableOpacity>
+        </View>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   )
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
+  flex: { flex: 1 },
   content: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 32 },
   title: { fontSize: 32, fontWeight: '700', marginTop: 12, letterSpacing: -0.5 },
-  subtitle: { fontSize: 15, marginTop: 4, fontWeight: '400' },
-  tagline: { fontSize: 14, textAlign: 'center', lineHeight: 20, marginTop: 24, marginBottom: 36, paddingHorizontal: 12 },
-  btn: { flexDirection: 'row', width: '100%', height: 50, borderRadius: 12, justifyContent: 'center', alignItems: 'center', gap: 10, marginBottom: 12 },
-  btnText: { fontSize: 16, fontWeight: '500' },
-  skipRow: { marginTop: 20, padding: 8 },
+  subtitle: { fontSize: 14, marginTop: 6, textAlign: 'center', lineHeight: 20, marginBottom: 32 },
+  form: { width: '100%', gap: 12 },
+  input: {
+    height: 50, borderRadius: 12, borderWidth: 1, paddingHorizontal: 16, fontSize: 16,
+  },
+  error: { fontSize: 13, textAlign: 'center', marginTop: 4 },
+  primaryBtn: {
+    height: 50, borderRadius: 12, justifyContent: 'center', alignItems: 'center', marginTop: 8,
+  },
+  primaryBtnText: { color: '#fff', fontSize: 16, fontWeight: '600' },
+  switchRow: { marginTop: 20, padding: 8 },
+  switchText: { fontSize: 14, fontWeight: '500', textDecorationLine: 'underline' },
+  skipRow: { marginTop: 12, padding: 8 },
   skipLabel: { fontSize: 15, fontWeight: '500', textDecorationLine: 'underline' },
 })

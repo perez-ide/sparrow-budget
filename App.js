@@ -5,6 +5,7 @@ import { NavigationContainer } from '@react-navigation/native'
 import { createNativeStackNavigator } from '@react-navigation/native-stack'
 import Feather from '@expo/vector-icons/Feather'
 import { BudgetProvider, useBudgetDispatch } from './src/context/AppContext'
+import { AuthProvider } from './src/context/AuthContext'
 import GestureRoot from './src/components/GestureRoot'
 import ErrorBoundary from './src/components/ErrorBoundary'
 import HomeScreen from './src/screens/HomeScreen'
@@ -13,6 +14,7 @@ import CalendarScreen from './src/screens/CalendarScreen'
 import SettingsScreen from './src/screens/SettingsScreen'
 import ArchiveScreen from './src/screens/ArchiveScreen'
 import OnboardingScreen from './src/screens/OnboardingScreen'
+import LoginScreen from './src/screens/LoginScreen'
 import SplashScreen from './src/screens/SplashScreen'
 import { darkTheme } from './src/theme/colours'
 
@@ -38,26 +40,29 @@ export default function App() {
       <GestureRoot style={{ flex: 1 }}>
         <ErrorBoundary>
           <SafeAreaProvider>
-          <BudgetProvider>
-            <AppStateListener>
-              <View style={styles.centered}>
-                <NavigationContainer>
-                  <Stack.Navigator
-                    screenOptions={{ headerShown: false, animation: 'slide_from_right' }}
-                    initialRouteName={initialRoute}
-                  >
-                    <Stack.Screen name="Splash" component={SplashScreen} />
-                    <Stack.Screen name="Onboarding" component={OnboardingScreen} />
-                    <Stack.Screen name="Home" component={HomeScreen} />
-                    <Stack.Screen name="Detail" component={ListDetailScreen} />
-                    <Stack.Screen name="Calendar" component={CalendarScreen} />
-                    <Stack.Screen name="Settings" component={SettingsScreen} />
-                    <Stack.Screen name="Archive" component={ArchiveScreen} />
-                  </Stack.Navigator>
-                </NavigationContainer>
-              </View>
-            </AppStateListener>
-          </BudgetProvider>
+            <AuthProvider>
+              <BudgetProvider>
+                <AppStateListener>
+                  <View style={styles.centered}>
+                    <NavigationContainer>
+                      <Stack.Navigator
+                        screenOptions={{ headerShown: false, animation: 'slide_from_right' }}
+                        initialRouteName={initialRoute}
+                      >
+                        <Stack.Screen name="Splash" component={SplashScreen} />
+                        <Stack.Screen name="Onboarding" component={OnboardingScreen} />
+                        <Stack.Screen name="Login" component={LoginScreen} />
+                        <Stack.Screen name="Home" component={HomeScreen} />
+                        <Stack.Screen name="Detail" component={ListDetailScreen} />
+                        <Stack.Screen name="Calendar" component={CalendarScreen} />
+                        <Stack.Screen name="Settings" component={SettingsScreen} />
+                        <Stack.Screen name="Archive" component={ArchiveScreen} />
+                      </Stack.Navigator>
+                    </NavigationContainer>
+                  </View>
+                </AppStateListener>
+              </BudgetProvider>
+            </AuthProvider>
           </SafeAreaProvider>
         </ErrorBoundary>
       </GestureRoot>
