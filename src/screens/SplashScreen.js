@@ -23,10 +23,13 @@ export default function SplashScreen({ navigation }) {
     ]).start(async () => {
       if (loading || navigated.current) return
       navigated.current = true
-      const onboarded = await AsyncStorage.getItem('@sparrow:onboarding_done')
+      const [onboarded, skipLogin] = await Promise.all([
+        AsyncStorage.getItem('@sparrow:onboarding_done'),
+        AsyncStorage.getItem('@sparrow:skip_login'),
+      ])
       if (!onboarded) {
         navigation.replace('Onboarding')
-      } else if (user) {
+      } else if (user || skipLogin) {
         navigation.replace('Home')
       } else {
         navigation.replace('Login')

@@ -4,6 +4,7 @@ import {
   SafeAreaView, Alert, KeyboardAvoidingView, Platform,
 } from 'react-native'
 import Feather from '@expo/vector-icons/Feather'
+import AsyncStorage from '@react-native-async-storage/async-storage'
 import { useTheme } from '../theme/colours'
 import { signUpWithEmail, signInWithEmail, signInWithGoogle } from '../services/auth'
 import { useAuth } from '../context/AuthContext'
@@ -55,6 +56,7 @@ export default function LoginScreen({ navigation }) {
   }
 
   const handleSkip = async () => {
+    await AsyncStorage.setItem('@sparrow:skip_login', 'true')
     navigation.replace('Home')
   }
 

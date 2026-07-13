@@ -11,6 +11,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import { useTheme } from '../theme/colours'
 import ExportSheet from '../components/ExportSheet'
 import { useBudgetState, useBudgetDispatch } from '../context/AppContext'
+import { useAuth } from '../context/AuthContext'
+import { signOut } from '../services/auth'
 import {
   FEATURE_LABELS,
   FEATURE_DESCRIPTIONS,
@@ -24,13 +26,29 @@ export default function SettingsScreen({ navigation }) {
   const state = useBudgetState()
   const dispatch = useBudgetDispatch()
   const insets = useSafeAreaInsets()
+  const { user } = useAuth()
   const globalDefaults = state.settings ? state.settings.globalDefaults : DEFAULT_GLOBAL_DEFAULTS
   const [exportVisible, setExportVisible] = useState(false)
+  const [signingOut, setSigningOut] = useState(false)
 
   const toggleFeature = (feature) => {
     dispatch({
       type: 'UPDATE_SETTINGS',
       payload: { [feature]: !globalDefaults[feature] },
+    })
+  }
+
+  const handleSignOut = () => {
+    confirm('Sign Out', 'You will be signed out of cloud sync. Your data remains on this device.', async () => {
+      setSigningOut(true)
+      try {
+        await signOut()
+        await AsyncStorage.removeItem('@sparrow:skip_login')
+      } catch (e) {
+        console.warn('Sign out failed', e.message)
+      } finally {
+        setSigningOut(false)
+      }
     })
   }
 
@@ -106,6 +124,47 @@ export default function SettingsScreen({ navigation }) {
             <Text style={[styles.rowLabel, { color: theme.primaryText }]}>Export CSV</Text>
             <Feather name="chevron-right" size={18} color={theme.secondaryText} />
           </TouchableOpacity>
+        </View>
+
+        <View style={{ height: 24 }} />
+
+        {renderSectionHeader('CLOUD SYNC')}
+
+        <View style={[styles.group, { backgroundColor: theme.rowBackground }]}>
+          {user ? (
+            <>
+              <View style={[styles.row, { borderBottomColor: theme.separator }]}>
+                <View style={styles.rowInfo}>
+                  <Text style={[styles.rowLabel, { color: theme.primaryText }]}>
+                    Signed in as
+                  </Text>
+                  <Text style={[styles.rowSub, { color: theme.secondaryText }]}>
+                    {user.email}
+                  </Text>
+                </View>
+                <Feather name="check-circle" size={18} color={theme.accent} />
+              </View>
+              <TouchableOpacity
+                style={[styles.row, { borderBottomColor: theme.separator }]}
+                onPress={handleSignOut}
+                disabled={signingOut}
+              >
+                <Text style={[styles.destructiveLabel, { color: theme.destructive }]}>
+                  {signingOut ? 'Signing out...' : 'Sign Out'}
+                </Text>
+              </TouchableOpacity>
+            </>
+          ) : (
+            <TouchableOpacity
+              style={[styles.row, { borderBottomColor: theme.separator }]}
+              onPress={() => navigation.navigate('Login')}
+            >
+              <Text style={[styles.rowLabel, { color: theme.primaryText }]}>
+                Sign In / Create Account
+              </Text>
+              <Feather name="chevron-right" size={18} color={theme.secondaryText} />
+            </TouchableOpacity>
+          )}
         </View>
 
         <View style={{ height: 24 }} />

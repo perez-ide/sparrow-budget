@@ -4,6 +4,7 @@ import { DEFAULT_GLOBAL_DEFAULTS } from '../utils/featureUtils'
 import { uid } from '../utils/uuid'
 import { clearSpendCache } from '../utils/listUtils'
 import { pullFromServer, scheduleSync } from '../services/sync'
+import { useAuth } from './AuthContext'
 
 const STORAGE_KEY = '@budgetlist:data'
 
@@ -395,6 +396,11 @@ export function BudgetProvider({ children }) {
   const persistTimerRef = useRef(null)
   const currentUserRef = useRef(null)
   const prevStateRef = useRef(state)
+  const { user: authUser } = useAuth()
+
+  useEffect(() => {
+    currentUserRef.current = authUser
+  }, [authUser])
 
   useEffect(() => {
     if (!hydrated) return
