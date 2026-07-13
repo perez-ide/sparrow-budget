@@ -39,6 +39,7 @@ export default function LoginScreen({ navigation }) {
     try {
       if (mode === 'signin') {
         await signInWithEmail(email.trim(), password)
+        await AsyncStorage.removeItem('@sparrow:skip_login')
       } else {
         await signUpWithEmail(email.trim(), password)
       }
