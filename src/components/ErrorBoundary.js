@@ -13,14 +13,20 @@ export default class ErrorBoundary extends React.Component {
     console.error('Sparrow ErrorBoundary:', error, errorInfo)
   }
 
+  handleReset = () => {
+    this.setState({ error: null }, () => {
+      if (this.props.onReset) this.props.onReset()
+    })
+  }
+
   render() {
     if (this.state.error) {
       return (
         <View style={styles.container}>
           <Text style={styles.title}>Something went wrong</Text>
           <Text style={styles.message}>{this.state.error.message}</Text>
-          <TouchableOpacity style={styles.btn} onPress={() => this.setState({ error: null })}>
-            <Text style={styles.btnText}>Try Again</Text>
+          <TouchableOpacity style={styles.btn} onPress={this.handleReset}>
+            <Text style={styles.btnText}>Restart App</Text>
           </TouchableOpacity>
         </View>
       )

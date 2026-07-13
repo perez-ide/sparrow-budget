@@ -44,6 +44,7 @@ export default function LoginScreen({ navigation }) {
       if (mode === 'signup') {
         Alert.alert('Check your email', 'We sent a confirmation link. You can sign in after verifying.')
         setMode('signin')
+        return
       }
       navigation.replace('Home')
     } catch (e) {
@@ -62,9 +63,8 @@ export default function LoginScreen({ navigation }) {
     setGoogleLoading(true)
     try {
       await signInWithGoogle()
-      navigation.replace('Home')
     } catch (e) {
-      if (e?.code === 'SIGN_IN_CANCELLED') return
+      if (e?.code === 'SIGN_IN_CANCELLED' || e?.code === 'CANCELED') return
       setError(e.message || 'Google sign-in failed.')
     } finally {
       setGoogleLoading(false)

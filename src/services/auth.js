@@ -35,9 +35,11 @@ export async function signInWithGoogle() {
     webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID,
   })
 
-  await GoogleSignin.hasPlayServices()
+  if (Platform.OS === 'android') {
+    await GoogleSignin.hasPlayServices()
+  }
   const userInfo = await GoogleSignin.signIn()
-  const idToken = userInfo.idToken || userInfo?.data?.idToken
+  const idToken = userInfo?.idToken || userInfo?.data?.idToken
   if (!idToken) throw new Error('No ID token received from Google')
 
   const { data, error } = await supabase.auth.signInWithIdToken({

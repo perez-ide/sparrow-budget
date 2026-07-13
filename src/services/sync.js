@@ -2,6 +2,7 @@ import { supabase } from './supabase'
 
 let syncTimer = null
 let syncing = false
+let pendingSync = null
 
 function stateToServer(state, userId) {
   const lists = state.lists.map(l => ({
@@ -113,7 +114,12 @@ export async function pullFromServer(userId) {
 }
 
 export async function pushToServer(state, userId) {
-  if (!userId || !supabase || syncing) return
+  if (!userId || !supabase) return
+
+  if (syncing) {
+    pendingSync = { state, userId }
+    return
+  }
 
   syncing = true
   try {
@@ -131,7 +137,7 @@ export async function pushToServer(state, userId) {
       .from('items')
       .delete()
       .eq('user_id', userId)
-      .not('list_id', 'in', `(${listIds.join(',')})`)
+      .not('list_id', 'in', listIds)
 
     if (delItemsErr) console.warn('Sparrow sync: stale items cleanup failed', delItemsErr.message)
 
@@ -151,11 +157,20 @@ export async function pushToServer(state, userId) {
     console.warn('Sparrow sync: push failed', e.message)
   } finally {
     syncing = false
+    const next = pendingSync
+    pendingSync = null
+    if (next) {
+      pushToServer(next.state, next.userId)
+    }
   }
 }
 
 export function scheduleSync(state, userId) {
   if (syncTimer) clearTimeout(syncTimer)
+  if (syncing) {
+    pendingSync = { state, userId }
+    return
+  }
   syncTimer = setTimeout(() => {
     pushToServer(state, userId)
   }, 2000)

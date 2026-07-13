@@ -1,9 +1,8 @@
-import React, { useEffect, useState } from 'react'
-import { AppState, View, Text, ActivityIndicator, StyleSheet, Platform, StatusBar } from 'react-native'
+import React, { useEffect } from 'react'
+import { AppState, View, StyleSheet, Platform, StatusBar } from 'react-native'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { NavigationContainer } from '@react-navigation/native'
 import { createNativeStackNavigator } from '@react-navigation/native-stack'
-import Feather from '@expo/vector-icons/Feather'
 import { BudgetProvider, useBudgetDispatch } from './src/context/AppContext'
 import { AuthProvider } from './src/context/AuthContext'
 import GestureRoot from './src/components/GestureRoot'
@@ -32,8 +31,6 @@ function AppStateListener({ children }) {
 }
 
 export default function App() {
-  const [initialRoute] = useState('Splash')
-
   return (
     <View style={styles.root}>
       <StatusBar barStyle="light-content" backgroundColor={darkTheme.sectionBackground} />
@@ -46,8 +43,8 @@ export default function App() {
                   <View style={styles.centered}>
                     <NavigationContainer>
                       <Stack.Navigator
-                        screenOptions={{ headerShown: false, animation: 'slide_from_right' }}
-                        initialRouteName={initialRoute}
+                        screenOptions={{ headerShown: false, animation: Platform.OS === 'web' ? undefined : 'slide_from_right' }}
+                        initialRouteName="Splash"
                       >
                         <Stack.Screen name="Splash" component={SplashScreen} />
                         <Stack.Screen name="Onboarding" component={OnboardingScreen} />

@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useReducer, useEffect, useRef, useCallback, useState } from 'react'
+import React, { createContext, useContext, useReducer, useEffect, useRef, useState } from 'react'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { DEFAULT_GLOBAL_DEFAULTS } from '../utils/featureUtils'
 import { uid } from '../utils/uuid'
@@ -35,9 +35,7 @@ function reducer(state, action) {
         ...state.settings.globalDefaults,
         ...action.payload,
       }
-      const newState = { ...state, settings: { ...state.settings, globalDefaults } }
-      persist(newState)
-      return newState
+      return { ...state, settings: { ...state.settings, globalDefaults } }
     }
 
     case 'ADD_LIST': {
@@ -74,9 +72,7 @@ function reducer(state, action) {
           }
         }
       }
-      const newState = { ...state, lists }
-      persist(newState)
-      return newState
+      return { ...state, lists }
     }
 
     case 'UPDATE_LIST': {
@@ -85,9 +81,7 @@ function reducer(state, action) {
           ? { ...l, ...action.payload }
           : l
       )
-      const newState = { ...state, lists }
-      persist(newState)
-      return newState
+      return { ...state, lists }
     }
 
     case 'SET_LIST_BUDGET': {
@@ -96,9 +90,7 @@ function reducer(state, action) {
           ? { ...l, budgetCeiling: action.payload.budgetCeiling }
           : l
       )
-      const newState = { ...state, lists }
-      persist(newState)
-      return newState
+      return { ...state, lists }
     }
 
     case 'DELETE_LIST': {
@@ -120,9 +112,7 @@ function reducer(state, action) {
           ...l,
           subListIds: l.subListIds.filter(sid => !idsToRemove.has(sid)),
         }))
-      const newState = { ...state, lists }
-      persist(newState)
-      return newState
+      return { ...state, lists }
     }
 
     case 'ARCHIVE_LIST': {
@@ -136,9 +126,7 @@ function reducer(state, action) {
             }
           : l
       )
-      const newState = { ...state, lists }
-      persist(newState)
-      return newState
+      return { ...state, lists }
     }
 
     case 'UNARCHIVE_LIST': {
@@ -147,9 +135,7 @@ function reducer(state, action) {
           ? { ...l, isArchived: false, completedAt: null }
           : l
       )
-      const newState = { ...state, lists }
-      persist(newState)
-      return newState
+      return { ...state, lists }
     }
 
     case 'COMPLETE_LIST_WITH_ROLLOVER': {
@@ -189,9 +175,7 @@ function reducer(state, action) {
         }
         lists = [...lists, rolloverList]
       }
-      const newState = { ...state, lists }
-      persist(newState)
-      return newState
+      return { ...state, lists }
     }
 
     case 'SET_PERIOD': {
@@ -200,9 +184,7 @@ function reducer(state, action) {
           ? { ...l, period: action.payload.period, periodStatus: 'active' }
           : l
       )
-      const newState = { ...state, lists }
-      persist(newState)
-      return newState
+      return { ...state, lists }
     }
 
     case 'SET_PERIOD_STATUS': {
@@ -211,9 +193,7 @@ function reducer(state, action) {
           ? { ...l, periodStatus: action.payload.status }
           : l
       )
-      const newState = { ...state, lists }
-      persist(newState)
-      return newState
+      return { ...state, lists }
     }
 
     case 'UPDATE_FEATURE_OVERRIDE': {
@@ -227,9 +207,7 @@ function reducer(state, action) {
           },
         }
       })
-      const newState = { ...state, lists }
-      persist(newState)
-      return newState
+      return { ...state, lists }
     }
 
     case 'RESET_FEATURE_OVERRIDES': {
@@ -246,9 +224,7 @@ function reducer(state, action) {
           },
         }
       })
-      const newState = { ...state, lists }
-      persist(newState)
-      return newState
+      return { ...state, lists }
     }
 
     case 'ADD_ITEM': {
@@ -256,9 +232,7 @@ function reducer(state, action) {
         if (l.id !== action.payload.listId) return l
         return { ...l, items: [...l.items, action.payload.item] }
       })
-      const newState = { ...state, lists }
-      persist(newState)
-      return newState
+      return { ...state, lists }
     }
 
     case 'UPDATE_ITEM': {
@@ -269,9 +243,7 @@ function reducer(state, action) {
         )
         return { ...l, items }
       })
-      const newState = { ...state, lists }
-      persist(newState)
-      return newState
+      return { ...state, lists }
     }
 
     case 'DELETE_ITEM': {
@@ -279,9 +251,7 @@ function reducer(state, action) {
         if (l.id !== action.payload.listId) return l
         return { ...l, items: l.items.filter(i => i.id !== action.payload.itemId) }
       })
-      const newState = { ...state, lists }
-      persist(newState)
-      return newState
+      return { ...state, lists }
     }
 
     case 'TOGGLE_ITEM': {
@@ -292,9 +262,7 @@ function reducer(state, action) {
         )
         return { ...l, items }
       })
-      const newState = { ...state, lists }
-      persist(newState)
-      return newState
+      return { ...state, lists }
     }
 
     case 'REORDER_ITEMS': {
@@ -302,15 +270,11 @@ function reducer(state, action) {
         if (l.id !== action.payload.listId) return l
         return { ...l, items: action.payload.items }
       })
-      const newState = { ...state, lists }
-      persist(newState)
-      return newState
+      return { ...state, lists }
     }
 
     case 'REORDER_LISTS': {
-      const newState = { ...state, lists: action.payload.lists }
-      persist(newState)
-      return newState
+      return { ...state, lists: action.payload.lists }
     }
 
     case 'CHECK_EXPIRED_PERIODS': {
@@ -324,9 +288,7 @@ function reducer(state, action) {
         }
         return l
       })
-      const newState = { ...state, lists }
-      persist(newState)
-      return newState
+      return { ...state, lists }
     }
 
     case 'DELETE_UNARCHIVED_ITEMS_FOR_LIST': {
@@ -334,9 +296,7 @@ function reducer(state, action) {
         if (l.id !== action.payload.listId) return l
         return { ...l, items: [] }
       })
-      const newState = { ...state, lists }
-      persist(newState)
-      return newState
+      return { ...state, lists }
     }
 
     case 'CONVERT_ITEM_TO_SUBLIST': {
@@ -383,9 +343,7 @@ function reducer(state, action) {
           subListIds: [...l.subListIds, subListId],
         }
       })
-      const newState = { ...state, lists: [...updatedLists, newSubList] }
-      persist(newState)
-      return newState
+      return { ...state, lists: [...updatedLists, newSubList] }
     }
 
     case 'PUSH_UNDO':
@@ -399,28 +357,60 @@ function reducer(state, action) {
   }
 }
 
-let persistTimer = null
-let currentUserRef = null
+function mergeServerData(localState, serverState) {
+  const serverLists = serverState.lists || []
+  const localLists = localState?.lists || []
 
-export function setCurrentUser(user) {
-  currentUserRef = user
-}
+  const mergedMap = new Map()
 
-function persist(state) {
-  if (persistTimer) clearTimeout(persistTimer)
-  persistTimer = setTimeout(() => {
-    AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(state)).catch((err) => {
-      console.warn('Sparrow: Failed to save data.', err)
-    })
-    if (currentUserRef) {
-      scheduleSync(state, currentUserRef.id)
+  for (const l of localLists) {
+    mergedMap.set(l.id, { ...l, items: [...(l.items || [])] })
+  }
+
+  for (const serverList of serverLists) {
+    const existing = mergedMap.get(serverList.id)
+    if (existing) {
+      const localItemMap = new Map()
+      for (const item of existing.items) localItemMap.set(item.id, item)
+      for (const item of (serverList.items || [])) localItemMap.set(item.id, item)
+      mergedMap.set(serverList.id, {
+        ...existing,
+        ...serverList,
+        items: Array.from(localItemMap.values()),
+      })
+    } else {
+      mergedMap.set(serverList.id, { ...serverList, items: [...(serverList.items || [])] })
     }
-  }, 50)
+  }
+
+  return {
+    settings: serverState.settings || localState?.settings || {},
+    lists: Array.from(mergedMap.values()),
+  }
 }
 
 export function BudgetProvider({ children }) {
   const [state, dispatch] = useReducer(reducer, null, getInitialState)
   const [hydrated, setHydrated] = useState(false)
+  const persistTimerRef = useRef(null)
+  const currentUserRef = useRef(null)
+  const prevStateRef = useRef(state)
+
+  useEffect(() => {
+    if (!hydrated) return
+    if (prevStateRef.current === state) return
+    prevStateRef.current = state
+
+    if (persistTimerRef.current) clearTimeout(persistTimerRef.current)
+    persistTimerRef.current = setTimeout(() => {
+      AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(state)).catch((err) => {
+        console.warn('Sparrow: Failed to save data.', err)
+      })
+      if (currentUserRef.current) {
+        scheduleSync(state, currentUserRef.current.id)
+      }
+    }, 50)
+  }, [state, hydrated])
 
   useEffect(() => {
     AsyncStorage.getItem(STORAGE_KEY).then(async data => {
@@ -442,7 +432,7 @@ export function BudgetProvider({ children }) {
           const { data: { session } } = await supabase.auth.getSession()
           const user = session?.user
           if (user) {
-            setCurrentUser(user)
+            currentUserRef.current = user
             const serverState = await pullFromServer(user.id)
             if (serverState && serverState.lists.length > 0) {
               if (!localState || localState.lists.length === 0) {
@@ -451,6 +441,12 @@ export function BudgetProvider({ children }) {
                 setHydrated(true)
                 return
               }
+              const merged = mergeServerData(localState, serverState)
+              const mergedState = { ...localState, ...merged }
+              dispatch({ type: 'HYDRATE', payload: mergedState })
+              AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(mergedState))
+              setHydrated(true)
+              return
             }
           }
         }

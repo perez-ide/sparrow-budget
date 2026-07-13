@@ -10,6 +10,7 @@ export default function SplashScreen({ navigation }) {
   const scaleAnim = useRef(new Animated.Value(0.6)).current
   const fadeAnim = useRef(new Animated.Value(0)).current
   const { user, loading } = useAuth()
+  const navigated = useRef(false)
 
   useEffect(() => {
     Animated.sequence([
@@ -20,7 +21,8 @@ export default function SplashScreen({ navigation }) {
       Animated.delay(1600),
       Animated.timing(fadeAnim, { toValue: 0, duration: 500, useNativeDriver: true }),
     ]).start(async () => {
-      if (loading) return
+      if (loading || navigated.current) return
+      navigated.current = true
       const onboarded = await AsyncStorage.getItem('@sparrow:onboarding_done')
       if (!onboarded) {
         navigation.replace('Onboarding')
