@@ -96,7 +96,6 @@ function serverToState(serverLists, serverItems) {
 
 export async function pullFromServer(userId) {
   if (!userId || !supabase) return null
-  _onStatusChange?.('syncing')
 
   const { data: shares } = await supabase
     .from('list_shares')
@@ -112,13 +111,11 @@ export async function pullFromServer(userId) {
 
   if (listsErr) {
     console.warn('Sparrow sync: pull lists failed', listsErr.message)
-    _onStatusChange?.('error', listsErr.message)
     return null
   }
 
   const allListIds = (serverLists || []).map(l => l.id)
   if (allListIds.length === 0) {
-    _onStatusChange?.('synced')
     return serverToState([], [])
   }
 
@@ -129,11 +126,9 @@ export async function pullFromServer(userId) {
 
   if (itemsErr) {
     console.warn('Sparrow sync: pull items failed', itemsErr.message)
-    _onStatusChange?.('error', itemsErr.message)
     return null
   }
 
-  _onStatusChange?.('synced')
   return serverToState(serverLists || [], serverItems || [])
 }
 
@@ -150,13 +145,16 @@ function mergeLocalWithServer(localState, serverState) {
   for (const ll of localLists) {
     const existing = mergedMap.get(ll.id)
     if (existing) {
-      const serverItemIds = new Set(existing.items.map(i => i.id))
-      for (const item of (ll.items || [])) {
-        if (!serverItemIds.has(item.id)) {
-          existing.items.push(item)
+      const localItemIds = new Set((ll.items || []).map(i => i.id))
+      for (const item of (existing.items || [])) {
+        if (!localItemIds.has(item.id)) {
+          ll.items.push(item)
         }
       }
-      Object.assign(existing, ll)
+      for (const k of Object.keys(ll)) {
+        if (k !== 'items') existing[k] = ll[k]
+      }
+      existing.items = ll.items
     } else {
       mergedMap.set(ll.id, { ...ll, items: [...(ll.items || [])] })
     }
@@ -208,13 +206,19 @@ export async function pushToServer(state, userId) {
       .from('items')
       .upsert(items, { onConflict: 'id' })
 
-    if (itemsErr) console.warn('Sparrow sync: items upsert failed', itemsErr.message)
+    if (itemsErr) {
+      console.warn('Sparrow sync: items upsert failed', itemsErr.message)
+      throw new Error(itemsErr.message)
+    }
 
     const { error: listsErr } = await supabase
       .from('lists')
       .upsert(lists, { onConflict: 'id' })
 
-    if (listsErr) console.warn('Sparrow sync: lists upsert failed', listsErr.message)
+    if (listsErr) {
+      console.warn('Sparrow sync: lists upsert failed', listsErr.message)
+      throw new Error(listsErr.message)
+    }
 
     for (const l of state.lists) {
       const items = l.items.map(i => ({

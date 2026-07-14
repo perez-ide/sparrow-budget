@@ -34,6 +34,7 @@ export default function SettingsScreen({ navigation }) {
   const [exportVisible, setExportVisible] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
   const [syncingNow, setSyncingNow] = useState(false)
+  const [syncError, setSyncError] = useState(null)
 
   const toggleFeature = (feature) => {
     dispatch({
@@ -157,9 +158,15 @@ export default function SettingsScreen({ navigation }) {
                 style={[styles.row, { borderBottomColor: theme.separator }]}
                 onPress={async () => {
                   if (syncingNow || !state) return
+                  setSyncError(null)
                   setSyncingNow(true)
-                  await pushToServer(state, user.id)
-                  setSyncingNow(false)
+                  try {
+                    await pushToServer(state, user.id)
+                  } catch (e) {
+                    setSyncError(e.message || 'Sync failed')
+                  } finally {
+                    setSyncingNow(false)
+                  }
                 }}
                 disabled={syncingNow || status === 'syncing'}
               >
@@ -167,6 +174,11 @@ export default function SettingsScreen({ navigation }) {
                   <Text style={[styles.rowLabel, { color: theme.primaryText }]}>
                     Sync Now
                   </Text>
+                  {syncError && (
+                    <Text style={[styles.rowSub, { color: theme.destructive }]}>
+                      {syncError}
+                    </Text>
+                  )}
                   {(syncingNow || status === 'syncing') && (
                     <Text style={[styles.rowSub, { color: theme.secondaryText }]}>
                       Syncing...
