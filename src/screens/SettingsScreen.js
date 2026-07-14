@@ -14,6 +14,7 @@ import { useBudgetState, useBudgetDispatch } from '../context/AppContext'
 import { useAuth } from '../context/AuthContext'
 import { useSyncStatus } from '../context/SyncContext'
 import { signOut } from '../services/auth'
+import { pushToServer } from '../services/sync'
 import {
   FEATURE_LABELS,
   FEATURE_DESCRIPTIONS,
@@ -32,6 +33,7 @@ export default function SettingsScreen({ navigation }) {
   const globalDefaults = state.settings ? state.settings.globalDefaults : DEFAULT_GLOBAL_DEFAULTS
   const [exportVisible, setExportVisible] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
+  const [syncingNow, setSyncingNow] = useState(false)
 
   const toggleFeature = (feature) => {
     dispatch({
@@ -151,6 +153,32 @@ export default function SettingsScreen({ navigation }) {
                 </View>
                 <Feather name="check-circle" size={18} color={theme.accent} />
               </View>
+              <TouchableOpacity
+                style={[styles.row, { borderBottomColor: theme.separator }]}
+                onPress={async () => {
+                  if (syncingNow || !state) return
+                  setSyncingNow(true)
+                  await pushToServer(state, user.id)
+                  setSyncingNow(false)
+                }}
+                disabled={syncingNow || status === 'syncing'}
+              >
+                <View style={styles.rowInfo}>
+                  <Text style={[styles.rowLabel, { color: theme.primaryText }]}>
+                    Sync Now
+                  </Text>
+                  {(syncingNow || status === 'syncing') && (
+                    <Text style={[styles.rowSub, { color: theme.secondaryText }]}>
+                      Syncing...
+                    </Text>
+                  )}
+                </View>
+                <Feather
+                  name={syncingNow || status === 'syncing' ? 'loader' : 'refresh-cw'}
+                  size={16}
+                  color={theme.accent}
+                />
+              </TouchableOpacity>
               <TouchableOpacity
                 style={[styles.row, { borderBottomColor: theme.separator }]}
                 onPress={handleSignOut}
