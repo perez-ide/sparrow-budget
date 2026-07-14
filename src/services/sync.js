@@ -139,28 +139,33 @@ function mergeLocalWithServer(localState, serverState) {
   const mergedMap = new Map()
 
   for (const sl of serverLists) {
-    mergedMap.set(sl.id, { ...sl, items: [...(sl.items || [])] })
+    const itemMap = new Map()
+    for (const item of (sl.items || [])) itemMap.set(item.id, { ...item })
+    mergedMap.set(sl.id, { ...sl, items: itemMap })
   }
 
   for (const ll of localLists) {
     const existing = mergedMap.get(ll.id)
     if (existing) {
-      const localItemIds = new Set((ll.items || []).map(i => i.id))
-      for (const item of (existing.items || [])) {
-        if (!localItemIds.has(item.id)) {
-          ll.items.push(item)
-        }
+      for (const item of (ll.items || [])) {
+        existing.items.set(item.id, { ...item })
       }
       for (const k of Object.keys(ll)) {
         if (k !== 'items') existing[k] = ll[k]
       }
-      existing.items = ll.items
     } else {
-      mergedMap.set(ll.id, { ...ll, items: [...(ll.items || [])] })
+      const itemMap = new Map()
+      for (const item of (ll.items || [])) itemMap.set(item.id, { ...item })
+      mergedMap.set(ll.id, { ...ll, items: itemMap })
     }
   }
 
-  return { lists: Array.from(mergedMap.values()), settings: serverState?.settings || {} }
+  const lists = []
+  for (const l of mergedMap.values()) {
+    lists.push({ ...l, items: Array.from(l.items.values()) })
+  }
+
+  return { lists, settings: serverState?.settings || {} }
 }
 
 export async function pushToServer(state, userId) {
