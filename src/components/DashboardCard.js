@@ -28,7 +28,7 @@ export default function DashboardCard() {
           </Text>
         </View>
         <View style={[styles.statCol, styles.rightCol]}>
-          <Text style={[styles.label, { color: theme.secondaryText }]}>TOTAL SPENT</Text>
+          <Text style={[styles.label, { color: theme.secondaryText }]}>TOTAL ALLOCATED</Text>
           <Text style={[styles.value, { color: isOverspent ? theme.negative : theme.primaryText }]}>
             {formatNaira(totalSpent)}
           </Text>
