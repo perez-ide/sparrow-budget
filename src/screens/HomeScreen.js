@@ -1,7 +1,7 @@
-import React, { useState, useMemo } from 'react'
+import React, { useState, useMemo, useRef, useEffect } from 'react'
 import {
   View, Text, TouchableOpacity, StyleSheet,
-  SafeAreaView, FlatList,
+  SafeAreaView, FlatList, Animated, Easing,
 } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Feather from '@expo/vector-icons/Feather'
@@ -9,6 +9,7 @@ import * as Haptics from '../utils/haptics'
 import { confirm } from '../utils/confirm'
 import { useTheme } from '../theme/colours'
 import { useBudgetState, useBudgetDispatch } from '../context/AppContext'
+import { useSyncStatus } from '../context/SyncContext'
 import { isFeatureEnabled } from '../utils/featureUtils'
 import { computeTotalSpent } from '../utils/listUtils'
 import { formatNaira } from '../utils/money'
@@ -35,6 +36,26 @@ export default function HomeScreen({ navigation }) {
   const [modalVisible, setModalVisible] = useState(false)
   const [editList, setEditList] = useState(null)
   const [actionList, setActionList] = useState(null)
+
+  const syncStatus = useSyncStatus()
+  const spinAnim = useRef(new Animated.Value(0)).current
+
+  useEffect(() => {
+    if (syncStatus.status === 'syncing') {
+      const loop = Animated.loop(
+        Animated.timing(spinAnim, {
+          toValue: 1,
+          duration: 1000,
+          easing: Easing.linear,
+          useNativeDriver: false,
+        })
+      )
+      loop.start()
+      return () => loop.stop()
+    } else {
+      spinAnim.setValue(0)
+    }
+  }, [syncStatus.status, spinAnim])
 
   const globalDefaults = state.settings.globalDefaults
   const showHistory = isFeatureEnabled('budgetHistory', null, globalDefaults)
@@ -187,6 +208,9 @@ export default function HomeScreen({ navigation }) {
       <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
         <Text style={[styles.title, { color: theme.primaryText }]}>Sparrow</Text>
         <View style={styles.headerActions}>
+          {syncStatus.status !== 'idle' && (
+            <SyncIcon status={syncStatus.status} spinAnim={spinAnim} theme={theme} />
+          )}
           <TouchableOpacity style={styles.headerBtn} onPress={() => navigation.navigate('Calendar')} accessibilityLabel="Calendar" accessibilityRole="button">
             <Feather name="calendar" size={22} color={theme.primaryText} />
           </TouchableOpacity>
@@ -226,30 +250,55 @@ export default function HomeScreen({ navigation }) {
   )
 }
 
+function SyncIcon({ status, spinAnim, theme }) {
+  const spin = spinAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['0deg', '360deg'],
+  })
+
+  if (status === 'syncing') {
+    return (
+      <Animated.View style={{ transform: [{ rotate: spin }] }}>
+        <Feather name="refresh-cw" size={16} color={theme.accent} />
+      </Animated.View>
+    )
+  }
+
+  if (status === 'synced') {
+    return <Feather name="cloud" size={16} color={theme.accent} />
+  }
+
+  if (status === 'error') {
+    return <Feather name="cloud-off" size={16} color={theme.destructive} />
+  }
+
+  return null
+}
+
 const styles = StyleSheet.create({
   container: { flex: 1 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingBottom: 12 },
-  title: { fontSize: 34, fontWeight: '700', letterSpacing: -0.5 },
+  title: { fontSize: 30, fontWeight: '700', letterSpacing: -0.5 },
   headerActions: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   headerBtn: { width: 44, height: 44, borderRadius: 22, justifyContent: 'center', alignItems: 'center' },
   list: { paddingTop: 8, paddingBottom: 100 },
   empty: { justifyContent: 'center', alignItems: 'center', paddingHorizontal: 40, gap: 8 },
-  emptyTitle: { fontSize: 22, fontWeight: '600', textAlign: 'center' },
-  emptySubtitle: { fontSize: 15, textAlign: 'center' },
+  emptyTitle: { fontSize: 18, fontWeight: '600', textAlign: 'center' },
+  emptySubtitle: { fontSize: 11, textAlign: 'center' },
   fab: { position: 'absolute', alignSelf: 'center', width: 52, height: 52, borderRadius: 26, justifyContent: 'center', alignItems: 'center' },
-  sectionLabel: { fontSize: 11, fontWeight: '400', letterSpacing: 0.08, paddingHorizontal: 20, paddingVertical: 8, marginTop: 8 },
+  sectionLabel: { fontSize: 7, fontWeight: '400', letterSpacing: 0.08, paddingHorizontal: 20, paddingVertical: 8, marginTop: 8 },
   subRowWrapper: { marginLeft: 40, marginBottom: 4, marginRight: 20 },
   subRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, paddingHorizontal: 14, borderRadius: 10, borderLeftWidth: 3 },
   subMeta: { flex: 1 },
-  subName: { fontSize: 15, fontWeight: '500' },
-  subAmount: { fontSize: 13, marginTop: 1, fontVariant: ['tabular-nums'] },
+  subName: { fontSize: 11, fontWeight: '500' },
+  subAmount: { fontSize: 9, marginTop: 1, fontVariant: ['tabular-nums'] },
   archivedRow: {
     flexDirection: 'row', alignItems: 'center', marginHorizontal: 20, marginBottom: 6,
     paddingVertical: 12, paddingHorizontal: 14, borderRadius: 12, borderWidth: 0.5,
   },
   archivedDot: { width: 8, height: 8, borderRadius: 4, marginRight: 12 },
   archivedInfo: { flex: 1 },
-  archivedName: { fontSize: 15, fontWeight: '400' },
-  archivedDate: { fontSize: 12, marginTop: 1 },
-  archivedAmount: { fontSize: 14, fontVariant: ['tabular-nums'] },
+  archivedName: { fontSize: 11, fontWeight: '400' },
+  archivedDate: { fontSize: 8, marginTop: 1 },
+  archivedAmount: { fontSize: 10, fontVariant: ['tabular-nums'] },
 })

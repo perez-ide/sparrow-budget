@@ -25,26 +25,21 @@ export function AuthProvider({ children }) {
       if (!mountedRef.current) return
       setSession(s)
       setUser(s?.user ?? null)
-      if (s) setLoading(false)
+      setLoading(false)
     })
 
     supabase.auth.getSession().then(({ data: { session: s } }) => {
       if (!mountedRef.current) return
       setSession(s)
       setUser(s?.user ?? null)
-      if (s) setLoading(false)
+      setLoading(false)
     }).catch(() => {
       if (mountedRef.current) setLoading(false)
     })
 
-    const timeoutId = setTimeout(() => {
-      if (mountedRef.current) setLoading(false)
-    }, 10000)
-
     return () => {
       mountedRef.current = false
       subscription.unsubscribe()
-      clearTimeout(timeoutId)
     }
   }, [])
 

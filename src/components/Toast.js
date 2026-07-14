@@ -92,11 +92,11 @@ const styles = StyleSheet.create({
   },
   toastText: {
     color: '#fff',
-    fontSize: 15,
+    fontSize: 11,
   },
   undoBtn: {
     color: '#007AFF',
     fontWeight: '600',
-    fontSize: 15,
+    fontSize: 11,
   },
 })

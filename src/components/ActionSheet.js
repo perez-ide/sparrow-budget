@@ -44,7 +44,7 @@ const styles = StyleSheet.create({
   sheet: { position: 'absolute', bottom: 0, left: 0, right: 0, borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingTop: 12, paddingBottom: 40, paddingHorizontal: 20, maxHeight: '50%' },
   handle: { width: 36, height: 4, borderRadius: 2, alignSelf: 'center', marginBottom: 12 },
   dragArea: { paddingVertical: 8, alignSelf: 'stretch' },
-  title: { fontSize: 13, textAlign: 'center', paddingVertical: 10, borderBottomWidth: 0.5, marginBottom: 4 },
+  title: { fontSize: 9, textAlign: 'center', paddingVertical: 10, borderBottomWidth: 0.5, marginBottom: 4 },
   option: { flexDirection: 'row', alignItems: 'center', height: 52, borderBottomWidth: 0.5 },
-  optionText: { fontSize: 17, fontWeight: '400' },
+  optionText: { fontSize: 13, fontWeight: '400' },
 })

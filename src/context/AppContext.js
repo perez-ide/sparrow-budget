@@ -332,6 +332,7 @@ function reducer(state, action) {
           checked: item.checked || false,
           order: 0,
           createdAt: new Date().toISOString(),
+          createdBy: action.payload.userId,
         }],
         subListIds: [],
       }
@@ -364,28 +365,26 @@ function mergeServerData(localState, serverState) {
 
   const mergedMap = new Map()
 
-  for (const l of localLists) {
-    mergedMap.set(l.id, { ...l, items: [...(l.items || [])] })
+  for (const sl of serverLists) {
+    mergedMap.set(sl.id, { ...sl, items: [...(sl.items || [])] })
   }
 
-  for (const serverList of serverLists) {
-    const existing = mergedMap.get(serverList.id)
+  for (const ll of localLists) {
+    const existing = mergedMap.get(ll.id)
     if (existing) {
-      const localItemMap = new Map()
-      for (const item of existing.items) localItemMap.set(item.id, item)
-      for (const item of (serverList.items || [])) localItemMap.set(item.id, item)
-      mergedMap.set(serverList.id, {
-        ...existing,
-        ...serverList,
-        items: Array.from(localItemMap.values()),
-      })
+      const serverItemIds = new Set(existing.items.map(i => i.id))
+      for (const item of (ll.items || [])) {
+        if (!serverItemIds.has(item.id)) {
+          existing.items.push(item)
+        }
+      }
     } else {
-      mergedMap.set(serverList.id, { ...serverList, items: [...(serverList.items || [])] })
+      mergedMap.set(ll.id, { ...ll, items: [...(ll.items || [])] })
     }
   }
 
   return {
-    settings: serverState.settings || localState?.settings || {},
+    settings: { ...(localState?.settings || {}), ...(serverState.settings || {}) },
     lists: Array.from(mergedMap.values()),
   }
 }

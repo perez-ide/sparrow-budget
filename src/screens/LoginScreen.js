@@ -108,6 +108,8 @@ export default function LoginScreen({ navigation }) {
             </Text>
           </TouchableOpacity>
 
+          <View style={styles.formSpacer} />
+
           <View style={styles.form}>
             <TextInput
               style={[styles.input, { backgroundColor: theme.cardBackground, borderColor: theme.separator, color: theme.primaryText }]}
@@ -182,29 +184,30 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   flex: { flex: 1 },
   content: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 32 },
-  title: { fontSize: 32, fontWeight: '700', marginTop: 12, letterSpacing: -0.5 },
-  subtitle: { fontSize: 14, marginTop: 6, textAlign: 'center', lineHeight: 20, marginBottom: 32 },
+  title: { fontSize: 28, fontWeight: '700', marginTop: 12, letterSpacing: -0.5 },
+  subtitle: { fontSize: 10, marginTop: 6, textAlign: 'center', lineHeight: 20, marginBottom: 32 },
   form: { width: '100%', gap: 12 },
   input: {
-    height: 50, borderRadius: 12, borderWidth: 1, paddingHorizontal: 16, fontSize: 16,
+    height: 50, borderRadius: 12, borderWidth: 1, paddingHorizontal: 16, fontSize: 12,
   },
-  error: { fontSize: 13, textAlign: 'center', marginTop: 4 },
+  error: { fontSize: 9, textAlign: 'center', marginTop: 4 },
   primaryBtn: {
     height: 50, borderRadius: 12, justifyContent: 'center', alignItems: 'center', marginTop: 8,
   },
-  primaryBtnText: { color: '#fff', fontSize: 16, fontWeight: '600' },
+  primaryBtnText: { color: '#fff', fontSize: 12, fontWeight: '600' },
   dividerRow: {
     flexDirection: 'row', alignItems: 'center', width: '100%', marginTop: 16, marginBottom: 12,
   },
   dividerLine: { flex: 1, height: 1 },
-  dividerText: { marginHorizontal: 12, fontSize: 13 },
+  dividerText: { marginHorizontal: 12, fontSize: 9 },
   googleBtn: {
     height: 50, borderRadius: 12, justifyContent: 'center', alignItems: 'center',
     borderWidth: 1, width: '100%', flexDirection: 'row', gap: 10,
   },
-  googleBtnText: { fontSize: 16, fontWeight: '500' },
+  googleBtnText: { fontSize: 12, fontWeight: '500' },
+  formSpacer: { height: 24 },
   switchRow: { marginTop: 20, padding: 8 },
-  switchText: { fontSize: 14, fontWeight: '500', textDecorationLine: 'underline' },
+  switchText: { fontSize: 10, fontWeight: '500', textDecorationLine: 'underline' },
   skipRow: { marginTop: 12, padding: 8 },
-  skipLabel: { fontSize: 15, fontWeight: '500', textDecorationLine: 'underline' },
+  skipLabel: { fontSize: 11, fontWeight: '500', textDecorationLine: 'underline' },
 })

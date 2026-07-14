@@ -172,16 +172,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center', alignItems: 'center',
   },
   nameInput: {
-    flex: 1, fontSize: 15, fontWeight: '500',
+    flex: 1, fontSize: 11, fontWeight: '500',
     paddingVertical: 8, paddingHorizontal: 8, minWidth: 40,
   },
   checkedName: { textDecorationLine: 'line-through' },
   qtyInput: {
-    width: 36, fontSize: 15, textAlign: 'center',
+    width: 36, fontSize: 11, textAlign: 'center',
     paddingVertical: 8, fontVariant: ['tabular-nums'],
   },
-  separator: { fontSize: 13, marginHorizontal: 2 },
-  priceInput: { fontSize: 15, textAlign: 'right', paddingVertical: 8, width: 72, fontVariant: ['tabular-nums'] },
-  lineTotal: { fontSize: 15, width: 76, textAlign: 'right', fontVariant: ['tabular-nums'] },
+  separator: { fontSize: 9, marginHorizontal: 2 },
+  priceInput: { fontSize: 11, textAlign: 'right', paddingVertical: 8, width: 72, fontVariant: ['tabular-nums'] },
+  lineTotal: { fontSize: 11, width: 76, textAlign: 'right', fontVariant: ['tabular-nums'] },
   editBtn: { width: 32, height: 32, borderRadius: 8, justifyContent: 'center', alignItems: 'center', marginLeft: 4 },
 })

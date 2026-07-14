@@ -12,6 +12,7 @@ import { useTheme } from '../theme/colours'
 import ExportSheet from '../components/ExportSheet'
 import { useBudgetState, useBudgetDispatch } from '../context/AppContext'
 import { useAuth } from '../context/AuthContext'
+import { useSyncStatus } from '../context/SyncContext'
 import { signOut } from '../services/auth'
 import {
   FEATURE_LABELS,
@@ -27,6 +28,7 @@ export default function SettingsScreen({ navigation }) {
   const dispatch = useBudgetDispatch()
   const insets = useSafeAreaInsets()
   const { user } = useAuth()
+  const { lastSynced, status } = useSyncStatus()
   const globalDefaults = state.settings ? state.settings.globalDefaults : DEFAULT_GLOBAL_DEFAULTS
   const [exportVisible, setExportVisible] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
@@ -141,6 +143,11 @@ export default function SettingsScreen({ navigation }) {
                   <Text style={[styles.rowSub, { color: theme.secondaryText }]}>
                     {user.email}
                   </Text>
+                  {lastSynced && (
+                    <Text style={[styles.rowSub, { color: theme.tertiaryText, marginTop: 4, fontSize: 8 }]}>
+                      Last synced: {formatTimeAgo(lastSynced)}
+                    </Text>
+                  )}
                 </View>
                 <Feather name="check-circle" size={18} color={theme.accent} />
               </View>
@@ -196,6 +203,16 @@ export default function SettingsScreen({ navigation }) {
   )
 }
 
+function formatTimeAgo(date) {
+  const seconds = Math.floor((Date.now() - new Date(date).getTime()) / 1000)
+  if (seconds < 60) return 'just now'
+  const minutes = Math.floor(seconds / 60)
+  if (minutes < 60) return `${minutes}m ago`
+  const hours = Math.floor(minutes / 60)
+  if (hours < 24) return `${hours}h ago`
+  return `${Math.floor(hours / 24)}d ago`
+}
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
@@ -212,18 +229,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   backText: {
-    fontSize: 17,
+    fontSize: 13,
     marginLeft: 2,
   },
   screenTitle: {
-    fontSize: 17,
+    fontSize: 13,
     fontWeight: '600',
   },
   navSpacer: {
     width: 60,
   },
   sectionHeader: {
-    fontSize: 13,
+    fontSize: 9,
     fontWeight: '400',
     letterSpacing: 0.08,
     paddingHorizontal: 16,
@@ -248,15 +265,15 @@ const styles = StyleSheet.create({
     marginRight: 12,
   },
   rowLabel: {
-    fontSize: 17,
+    fontSize: 13,
     fontWeight: '400',
   },
   rowSub: {
-    fontSize: 13,
+    fontSize: 9,
     marginTop: 1,
   },
   destructiveLabel: {
-    fontSize: 17,
+    fontSize: 13,
     fontWeight: '500',
   },
   spacer: {

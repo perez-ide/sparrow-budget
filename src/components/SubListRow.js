@@ -77,10 +77,10 @@ const styles = StyleSheet.create({
   dragHandle: { width: 20, height: 44, justifyContent: 'center', alignItems: 'center', marginRight: 4 },
   content: { flex: 1 },
   nameRow: { flexDirection: 'row', alignItems: 'center' },
-  name: { fontSize: 15, fontWeight: '500', flex: 1 },
-  total: { fontSize: 15, fontWeight: '500', fontVariant: ['tabular-nums'] },
+  name: { fontSize: 11, fontWeight: '500', flex: 1 },
+  total: { fontSize: 11, fontWeight: '500', fontVariant: ['tabular-nums'] },
   progressRow: { marginTop: 8, marginBottom: 4 },
   overageBadge: { alignSelf: 'flex-start', borderRadius: 6, paddingHorizontal: 8, paddingVertical: 2, marginTop: 4 },
-  overageText: { fontSize: 11, fontWeight: '600' },
+  overageText: { fontSize: 7, fontWeight: '600' },
   editBtn: { width: 32, height: 32, borderRadius: 8, justifyContent: 'center', alignItems: 'center', marginLeft: 4 },
 })

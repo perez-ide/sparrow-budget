@@ -146,11 +146,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   backText: {
-    fontSize: 17,
+    fontSize: 13,
     marginLeft: 2,
   },
   screenTitle: {
-    fontSize: 17,
+    fontSize: 13,
     fontWeight: '600',
   },
   navSpacer: {
@@ -164,11 +164,11 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   emptyText: {
-    fontSize: 15,
+    fontSize: 11,
     textAlign: 'center',
   },
   monthHeader: {
-    fontSize: 13,
+    fontSize: 9,
     fontWeight: '500',
     letterSpacing: 0.08,
     textTransform: 'uppercase',
@@ -193,15 +193,15 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   rowName: {
-    fontSize: 17,
+    fontSize: 13,
     fontWeight: '400',
   },
   rowSpent: {
-    fontSize: 13,
+    fontSize: 9,
     marginTop: 2,
   },
   rowDate: {
-    fontSize: 13,
+    fontSize: 9,
   },
   listContent: {
     paddingBottom: 40,

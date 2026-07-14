@@ -175,7 +175,7 @@ export default function ListSettingsSheet({ visible, onClose, listId }) {
                     style={[styles.periodTypeBtn, { backgroundColor: periodType === pt ? theme.accent : theme.rowBackground }]}
                     onPress={() => { setPeriodType(pt); if (pt !== 'custom') updateEndDate(periodStart, pt) }}
                   >
-                    <Text style={[styles.periodTypeText, { color: periodType === pt ? '#fff' : theme.primaryText, fontSize: 11 }]}>
+                    <Text style={[styles.periodTypeText, { color: periodType === pt ? '#fff' : theme.primaryText, fontSize: 7 }]}>
                       {pt.charAt(0).toUpperCase() + pt.slice(1)}
                     </Text>
                   </TouchableOpacity>
@@ -261,30 +261,30 @@ const styles = StyleSheet.create({
   sheet: { position: 'absolute', bottom: 0, left: 0, right: 0, borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingTop: 12, paddingBottom: 40, paddingHorizontal: 24, maxHeight: '90%' },
   handle: { width: 36, height: 4, borderRadius: 2, alignSelf: 'center', marginBottom: 16 },
   dragArea: { paddingVertical: 8, alignSelf: 'stretch' },
-  title: { fontSize: 20, fontWeight: '600', textAlign: 'center', marginBottom: 16 },
-  input: { height: 44, paddingHorizontal: 12, borderWidth: 1, borderRadius: 10, fontSize: 17, marginBottom: 16, overflow: 'visible' },
+  title: { fontSize: 16, fontWeight: '600', textAlign: 'center', marginBottom: 16 },
+  input: { height: 44, paddingHorizontal: 12, borderWidth: 1, borderRadius: 10, fontSize: 13, marginBottom: 16, overflow: 'visible' },
   colourPicker: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 10, marginBottom: 20 },
   swatch: { width: 28, height: 28, borderRadius: 14, borderWidth: 2, borderColor: 'transparent' },
-  sectionHeader: { fontSize: 11, fontWeight: '400', letterSpacing: 0.08, marginBottom: 8, marginTop: 4 },
+  sectionHeader: { fontSize: 7, fontWeight: '400', letterSpacing: 0.08, marginBottom: 8, marginTop: 4 },
   periodRow: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderRadius: 10, padding: 12, marginBottom: 12 },
-  periodRowText: { flex: 1, fontSize: 15 },
+  periodRowText: { flex: 1, fontSize: 11 },
   periodEditor: { borderRadius: 12, padding: 12, marginBottom: 16 },
   periodTypeRow: { flexDirection: 'row', gap: 4, marginBottom: 12 },
   periodTypeBtn: { flex: 1, paddingVertical: 8, borderRadius: 8, alignItems: 'center' },
   periodTypeText: { fontWeight: '500' },
   dateRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 10, borderBottomWidth: 0.5, borderBottomColor: 'rgba(0,0,0,0.06)' },
-  dateLabel: { fontSize: 14 },
-  dateValue: { fontSize: 14, fontWeight: '500' },
+  dateLabel: { fontSize: 10 },
+  dateValue: { fontSize: 10, fontWeight: '500' },
   periodActions: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 12 },
   periodBtn: { paddingVertical: 10, paddingHorizontal: 20, borderRadius: 8 },
-  periodBtnText: { fontSize: 14, fontWeight: '500' },
+  periodBtnText: { fontSize: 10, fontWeight: '500' },
   featureRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 12, borderBottomWidth: 0.5 },
   featureInfo: { flex: 1, marginRight: 12 },
   featureLabelRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  featureLabel: { fontSize: 15, fontWeight: '400' },
+  featureLabel: { fontSize: 11, fontWeight: '400' },
   customBadge: { borderRadius: 6, paddingHorizontal: 6, paddingVertical: 1 },
-  customBadgeText: { color: '#fff', fontSize: 10, fontWeight: '600' },
-  featureSub: { fontSize: 12, marginTop: 2 },
+  customBadgeText: { color: '#fff', fontSize: 6, fontWeight: '600' },
+  featureSub: { fontSize: 8, marginTop: 2 },
   resetRow: { alignItems: 'center', paddingVertical: 16 },
-  resetText: { fontSize: 15 },
+  resetText: { fontSize: 11 },
 })

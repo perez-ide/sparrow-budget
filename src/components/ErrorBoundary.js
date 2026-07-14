@@ -37,8 +37,8 @@ export default class ErrorBoundary extends React.Component {
 
 const styles = StyleSheet.create({
   container: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: darkTheme.sectionBackground, padding: 32 },
-  title: { fontSize: 20, fontWeight: '700', color: darkTheme.primaryText, marginBottom: 12 },
-  message: { fontSize: 14, color: darkTheme.secondaryText, textAlign: 'center', marginBottom: 24, lineHeight: 20 },
+  title: { fontSize: 16, fontWeight: '700', color: darkTheme.primaryText, marginBottom: 12 },
+  message: { fontSize: 10, color: darkTheme.secondaryText, textAlign: 'center', marginBottom: 24, lineHeight: 20 },
   btn: { backgroundColor: darkTheme.accent, paddingHorizontal: 24, paddingVertical: 12, borderRadius: 10 },
-  btnText: { color: '#fff', fontSize: 15, fontWeight: '600' },
+  btnText: { color: '#fff', fontSize: 11, fontWeight: '600' },
 })

@@ -77,13 +77,13 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
   },
   label: {
-    fontSize: 11,
+    fontSize: 7,
     fontWeight: '400',
     letterSpacing: 0.08,
     marginBottom: 4,
   },
   value: {
-    fontSize: 22,
+    fontSize: 18,
     fontWeight: '700',
     fontVariant: ['tabular-nums'],
     letterSpacing: -0.5,
@@ -96,6 +96,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   meta: {
-    fontSize: 12,
+    fontSize: 8,
   },
 })

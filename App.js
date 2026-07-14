@@ -5,6 +5,7 @@ import { NavigationContainer } from '@react-navigation/native'
 import { createNativeStackNavigator } from '@react-navigation/native-stack'
 import { BudgetProvider, useBudgetDispatch } from './src/context/AppContext'
 import { AuthProvider } from './src/context/AuthContext'
+import { SyncProvider } from './src/context/SyncContext'
 import GestureRoot from './src/components/GestureRoot'
 import ErrorBoundary from './src/components/ErrorBoundary'
 import HomeScreen from './src/screens/HomeScreen'
@@ -15,6 +16,7 @@ import ArchiveScreen from './src/screens/ArchiveScreen'
 import OnboardingScreen from './src/screens/OnboardingScreen'
 import LoginScreen from './src/screens/LoginScreen'
 import SplashScreen from './src/screens/SplashScreen'
+import HistoryScreen from './src/screens/HistoryScreen'
 import { darkTheme } from './src/theme/colours'
 
 const Stack = createNativeStackNavigator()
@@ -39,11 +41,12 @@ export default function App() {
           <SafeAreaProvider>
             <AuthProvider>
               <BudgetProvider>
+                <SyncProvider>
                 <AppStateListener>
                   <View style={styles.centered}>
                     <NavigationContainer>
                       <Stack.Navigator
-                        screenOptions={{ headerShown: false, animation: Platform.OS === 'web' ? undefined : 'slide_from_right' }}
+                        screenOptions={{ headerShown: false, animation: 'slide_from_right' }}
                         initialRouteName="Splash"
                       >
                         <Stack.Screen name="Splash" component={SplashScreen} />
@@ -54,10 +57,12 @@ export default function App() {
                         <Stack.Screen name="Calendar" component={CalendarScreen} />
                         <Stack.Screen name="Settings" component={SettingsScreen} />
                         <Stack.Screen name="Archive" component={ArchiveScreen} />
+                        <Stack.Screen name="History" component={HistoryScreen} />
                       </Stack.Navigator>
                     </NavigationContainer>
                   </View>
                 </AppStateListener>
+                </SyncProvider>
               </BudgetProvider>
             </AuthProvider>
           </SafeAreaProvider>

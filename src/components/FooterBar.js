@@ -55,7 +55,7 @@ export default function FooterBar({ listId, accent }) {
         {
           backgroundColor: theme.rowBackground,
           borderTopColor: theme.separator,
-          paddingBottom: insets.bottom,
+          paddingBottom: Math.max(insets.bottom, 24),
         },
       ]}
     >
@@ -129,18 +129,18 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
   },
   label: {
-    fontSize: 12,
+    fontSize: 8,
     fontWeight: '500',
     letterSpacing: 0.5,
     marginBottom: 2,
   },
   value: {
-    fontSize: 18,
+    fontSize: 14,
     fontWeight: '600',
     fontVariant: ['tabular-nums'],
   },
   budgetEdit: {
-    fontSize: 18,
+    fontSize: 14,
     fontWeight: '600',
     fontVariant: ['tabular-nums'],
     borderBottomWidth: 1.5,
@@ -148,7 +148,7 @@ const styles = StyleSheet.create({
     minWidth: 80,
   },
   overageNotice: {
-    fontSize: 12,
+    fontSize: 8,
     textAlign: 'center',
     marginTop: 6,
     marginBottom: 4,

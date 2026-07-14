@@ -1,8 +1,14 @@
 import { supabase } from './supabase'
+import { recordEdit, computeDiff } from './history'
 
 let syncTimer = null
 let syncing = false
 let pendingSync = null
+let _onStatusChange = null
+
+export function setSyncStatusCallback(fn) {
+  _onStatusChange = fn
+}
 
 function stateToServer(state, userId) {
   const lists = state.lists.map(l => ({
@@ -29,7 +35,7 @@ function stateToServer(state, userId) {
       items.push({
         id: item.id,
         list_id: l.id,
-        user_id: userId,
+        user_id: item.createdBy || userId,
         name: item.name,
         quantity: item.quantity,
         unit_price: item.unitPrice,
@@ -75,6 +81,7 @@ function serverToState(serverLists, serverItems) {
         checked: item.checked,
         order: item.item_order,
         createdAt: item.created_at,
+        createdBy: item.user_id,
       })
     }
   }
@@ -89,28 +96,73 @@ function serverToState(serverLists, serverItems) {
 
 export async function pullFromServer(userId) {
   if (!userId || !supabase) return null
+  _onStatusChange?.('syncing')
+
+  const { data: shares } = await supabase
+    .from('list_shares')
+    .select('list_id')
+    .eq('shared_with_user_id', userId)
+
+  const sharedListIds = (shares || []).map(s => s.list_id)
 
   const { data: serverLists, error: listsErr } = await supabase
     .from('lists')
     .select('*')
-    .eq('user_id', userId)
+    .or(`user_id.eq.${userId}${sharedListIds.length ? `,id.in.(${sharedListIds.join(',')})` : ''}`)
 
   if (listsErr) {
     console.warn('Sparrow sync: pull lists failed', listsErr.message)
+    _onStatusChange?.('error', listsErr.message)
     return null
+  }
+
+  const allListIds = (serverLists || []).map(l => l.id)
+  if (allListIds.length === 0) {
+    _onStatusChange?.('synced')
+    return serverToState([], [])
   }
 
   const { data: serverItems, error: itemsErr } = await supabase
     .from('items')
     .select('*')
-    .eq('user_id', userId)
+    .in('list_id', allListIds)
 
   if (itemsErr) {
     console.warn('Sparrow sync: pull items failed', itemsErr.message)
+    _onStatusChange?.('error', itemsErr.message)
     return null
   }
 
+  _onStatusChange?.('synced')
   return serverToState(serverLists || [], serverItems || [])
+}
+
+function mergeLocalWithServer(localState, serverState) {
+  const serverLists = serverState?.lists || []
+  const localLists = localState?.lists || []
+
+  const mergedMap = new Map()
+
+  for (const sl of serverLists) {
+    mergedMap.set(sl.id, { ...sl, items: [...(sl.items || [])] })
+  }
+
+  for (const ll of localLists) {
+    const existing = mergedMap.get(ll.id)
+    if (existing) {
+      const serverItemIds = new Set(existing.items.map(i => i.id))
+      for (const item of (ll.items || [])) {
+        if (!serverItemIds.has(item.id)) {
+          existing.items.push(item)
+        }
+      }
+      Object.assign(existing, ll)
+    } else {
+      mergedMap.set(ll.id, { ...ll, items: [...(ll.items || [])] })
+    }
+  }
+
+  return { lists: Array.from(mergedMap.values()), settings: serverState?.settings || {} }
 }
 
 export async function pushToServer(state, userId) {
@@ -122,12 +174,23 @@ export async function pushToServer(state, userId) {
   }
 
   syncing = true
+  _onStatusChange?.('syncing')
   try {
-    const { lists, items } = stateToServer(state, userId)
+    const serverState = await pullFromServer(userId)
+    const merged = serverState ? mergeLocalWithServer(state, serverState) : state
+    const { lists, items } = stateToServer(merged, userId)
 
     if (lists.length === 0) {
-      await supabase.from('items').delete().eq('user_id', userId)
-      await supabase.from('lists').delete().eq('user_id', userId)
+      const { data: ownedListIds } = await supabase
+        .from('lists')
+        .select('id')
+        .eq('user_id', userId)
+      if (ownedListIds && ownedListIds.length > 0) {
+        const ids = ownedListIds.map(l => l.id)
+        await supabase.from('items').delete().in('list_id', ids)
+        await supabase.from('lists').delete().in('id', ids)
+      }
+      _onStatusChange?.('synced')
       return
     }
 
@@ -136,8 +199,8 @@ export async function pushToServer(state, userId) {
     const { error: delItemsErr } = await supabase
       .from('items')
       .delete()
-      .eq('user_id', userId)
-      .not('list_id', 'in', listIds)
+      .not('id', 'in', items.map(i => i.id))
+      .in('list_id', listIds)
 
     if (delItemsErr) console.warn('Sparrow sync: stale items cleanup failed', delItemsErr.message)
 
@@ -153,8 +216,29 @@ export async function pushToServer(state, userId) {
 
     if (listsErr) console.warn('Sparrow sync: lists upsert failed', listsErr.message)
 
+    for (const l of state.lists) {
+      const items = l.items.map(i => ({
+        id: i.id, name: i.name, quantity: i.quantity,
+        unitPrice: i.unitPrice, checked: i.checked, order: i.order,
+        createdBy: i.createdBy,
+      }))
+      const snapshot = {
+        list: {
+          name: l.name, colour: l.colour, budgetCeiling: l.budgetCeiling,
+          isArchived: l.isArchived, rolloverAmount: l.rolloverAmount,
+          period: l.period, periodStatus: l.periodStatus,
+          featureOverrides: l.featureOverrides, subListIds: l.subListIds,
+        },
+        items,
+      }
+      const { action, diff } = await computeDiff(l.id, items)
+      await recordEdit(l.id, userId, action, snapshot, diff)
+    }
+
+    _onStatusChange?.('synced')
   } catch (e) {
     console.warn('Sparrow sync: push failed', e.message)
+    _onStatusChange?.('error', e.message)
   } finally {
     syncing = false
     const next = pendingSync
